@@ -5,6 +5,7 @@ The Stellar-K8s operator implements automatic health checking for Horizon and So
 ## Overview
 
 When a Horizon or Soroban RPC node is deployed, it needs time to:
+
 1. Start up and initialize
 2. Connect to Stellar Core
 3. Ingest historical ledger data
@@ -163,10 +164,12 @@ If the operator reports "Cannot reach health endpoint":
 If you suspect a node is marked `Ready` but isn't actually synced:
 
 1. Manually query the health endpoint:
+
    ```bash
    kubectl port-forward <pod-name> 8000:8000
    curl http://localhost:8000/health
    ```
+
 2. Check the operator logs for health check results
 3. Verify the health response format matches expectations
 

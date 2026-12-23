@@ -29,6 +29,7 @@ Pre-release versions use `-alpha.N`, `-beta.N`, or `-rc.N` suffixes (e.g. `v1.2.
 - The tag version must match the `version` field in `Cargo.toml` exactly (without the `v` prefix).
 - Tags are created on `main` only. Never tag a branch or a commit not yet merged.
 - Annotated tags are preferred over lightweight tags:
+
   ```bash
   git tag -a v1.2.3 -m "Release v1.2.3"
   git push origin v1.2.3
@@ -47,11 +48,14 @@ Before creating a tag, verify:
 3. **CI is green on `main`** — all jobs in `ci.yml` must pass.
 4. **`cargo check` passes** — run `cargo check --workspace` locally.
 5. **No uncommitted changes** — run `git status` to confirm a clean tree, or use the CLI:
+
    ```bash
    stellar-operator health-check
    ```
+
 6. **Version consistency verified** — the CI `version-consistency` job validates this
    automatically, but you can check manually:
+
    ```bash
    grep '^version = ' Cargo.toml | head -1
    ```

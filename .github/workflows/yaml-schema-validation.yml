@@ -1,4 +1,9 @@
+# Lints repository YAML files and validates manifests against schemas.
+
 name: Repository-Wide YAML Schema Validation
+
+permissions:
+  contents: read
 
 on:
   push:
@@ -23,8 +28,8 @@ on:
       - 'scripts/ci/validate-yaml.sh'
 
 concurrency:
-  group: yaml-schema-validation-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate-yaml-schemas:

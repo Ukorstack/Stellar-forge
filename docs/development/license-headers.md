@@ -5,6 +5,7 @@ Stellar-K8s requires all source files (Rust, Shell, and YAML) to contain the can
 ## Canonical Header Formats
 
 ### Rust (`.rs`)
+
 ```rust
 // Copyright 2024 Stellar-K8s Contributors
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,6 +22,7 @@ Stellar-K8s requires all source files (Rust, Shell, and YAML) to contain the can
 ```
 
 ### Shell (`.sh`)
+
 ```bash
 # Copyright 2024 Stellar-K8s Contributors
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -37,6 +39,7 @@ Stellar-K8s requires all source files (Rust, Shell, and YAML) to contain the can
 ```
 
 ### YAML (`.yaml` / `.yml`)
+
 ```yaml
 # Copyright 2024 Stellar-K8s Contributors
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -55,17 +58,23 @@ Stellar-K8s requires all source files (Rust, Shell, and YAML) to contain the can
 ## Validation & Local Enforcement
 
 ### Pre-commit hook
+
 The license header check runs automatically on every commit. To run it manually:
+
 ```bash
 make pre-commit
 ```
+
 Or specifically for license headers:
+
 ```bash
 pre-commit run license-headers --all-files
 ```
 
 ### Auto-fixing missing headers
+
 You can use the helper script to automatically add headers to all applicable files:
+
 ```bash
 python3 scripts/check-license-headers.py --fix
 ```

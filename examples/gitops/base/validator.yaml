@@ -1,3 +1,6 @@
+# StellarNode custom resource for a validator node.
+# Configures validator settings including network, version, resources, storage,
+# and rotation policy. Use when deploying a validator to the cluster.
 apiVersion: stellar.org/v1alpha1
 kind: StellarNode
 metadata:

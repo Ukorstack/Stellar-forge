@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "WebGL network quorum topology visualizer (stellar-core quorum set dumps -> 3D force-directed graph). Issue #288",
+  "license": "Apache-2.0",
   "scripts": {
     "test": "node --test webgl_renderer/*.test.js",
     "bench": "node webgl_renderer/bench.js",

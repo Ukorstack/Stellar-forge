@@ -337,6 +337,7 @@ spec:
    - Coordinate failback
 
 6. **Metrics and Reporting**
+
    ```
    stellar_backup_last_success_timestamp{name, namespace}
    stellar_backup_size_bytes{name, namespace, component}
@@ -378,18 +379,21 @@ spec:
 ## Testing Strategy
 
 ### Unit Tests
+
 - Backup scheduling logic
 - Restore validation checks
 - Drill scenario execution
 - Retention policy enforcement
 
 ### Integration Tests
+
 - Backup to S3/GCS
 - Restore from backup
 - Cross-region replication
 - Encryption/decryption
 
 ### E2E Tests
+
 - Full backup and restore cycle
 - DR drill execution
 - Failover to DR region
@@ -397,6 +401,7 @@ spec:
 - Restore to specific ledger number
 
 ### Chaos Tests
+
 - Backup storage unavailable
 - Restore failure mid-process
 - Network partition during replication
@@ -404,6 +409,7 @@ spec:
 - KMS key unavailable
 
 ### Performance Tests
+
 - Backup time for 1TB database
 - Restore time measurement
 - Parallel restore performance

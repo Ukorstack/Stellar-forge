@@ -247,18 +247,21 @@ spec:
 ## Testing Strategy
 
 ### Unit Tests
+
 - Upgrade state machine logic
 - Health check evaluation
 - Traffic weight calculations
 - Rollback decision logic
 
 ### Integration Tests
+
 - Canary deployment creation
 - Traffic routing configuration
 - Database migration execution
 - Notification delivery
 
 ### E2E Tests
+
 - Full upgrade cycle (v21.0.0 → v21.1.0)
 - Rollback on health check failure
 - Rollback on manual trigger
@@ -267,6 +270,7 @@ spec:
 - Upgrade during high traffic
 
 ### Chaos Tests
+
 - Network partition during upgrade
 - Node failure during canary phase
 - Metrics endpoint unavailable
@@ -274,6 +278,7 @@ spec:
 - Quorum loss during validator upgrade
 
 ### Performance Tests
+
 - Upgrade time for 10-node cluster
 - Rollback time measurement
 - Traffic shifting latency

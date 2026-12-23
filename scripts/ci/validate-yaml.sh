@@ -19,6 +19,24 @@
 # against Helm-rendered manifests.
 set -euo pipefail
 
+usage() {
+  cat <<'EOF'
+Usage: scripts/ci/validate-yaml.sh [-h|--help]
+Runs yamllint, CRD JSON schema drift check, Helm chart rendering, and kubeconform validation.
+Env: YAMLLINT_CONFIG (.yamllint.yml), KUBERNETES_VERSION (1.30.0), TMPDIR (/tmp).
+Options: -h, --help  Show this help and exit.
+EOF
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+  esac
+done
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 

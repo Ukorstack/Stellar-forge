@@ -396,6 +396,7 @@ spec:
    - Enable learning
 
 8. **Metrics and Dashboards**
+
    ```
    stellar_aiops_anomalies_detected_total{type, severity}
    stellar_aiops_incidents_created_total{severity}
@@ -436,18 +437,21 @@ spec:
 ## Testing Strategy
 
 ### Unit Tests
+
 - Anomaly detection algorithms
 - RCA logic
 - Remediation action execution
 - Capacity forecasting models
 
 ### Integration Tests
+
 - ML model training and inference
 - Runbook execution
 - ChatOps command handling
 - Knowledge base queries
 
 ### E2E Tests
+
 - Detect anomaly and create incident
 - Generate RCA report
 - Execute automated remediation
@@ -455,6 +459,7 @@ spec:
 - Predict maintenance needs
 
 ### ML Model Tests
+
 - Model accuracy on test data
 - False positive rate
 - False negative rate
@@ -462,6 +467,7 @@ spec:
 - Model drift detection
 
 ### Chaos Tests
+
 - Inject anomalies and verify detection
 - Test remediation on real failures
 - Verify rollback on failed remediation

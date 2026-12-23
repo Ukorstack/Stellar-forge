@@ -8,10 +8,12 @@ This document provides detailed analysis of 12 critical edge cases in the Stella
 
 ## Edge Case 1: Partial Infrastructure Creation Failure
 
-### Scenario
+### Scenario (EC1)
+
 PVC creation succeeds but ConfigMap creation fails. The reconciler requeues. On retry, should the system attempt to recreate both or only the failed ConfigMap?
 
-### TLA+ Model Coverage
+### TLA+ Model Coverage (EC1)
+
 **Property**: `NoResourceLeak` + `ResourceCreationCompletes`
 
 ```tla
@@ -20,13 +22,15 @@ NoResourceLeak =>
         (GetNode(n).state \in {"HealthChecking", "Running", "BeingDeleted", "CleanupInProgress"})
 ```
 
-### Root Cause Without Fix
+### Root Cause Without Fix (EC1)
+
 - First reconciliation: Creates PVC, fails on ConfigMap
 - Second reconciliation: Sees PVC exists, assumes all resources exist, moves to health check
 - Health check fails because ConfigMap is missing
 - System requeues but stays in unhealthy state (potential deadlock)
 
-### Fix Applied
+### Fix Applied (EC1)
+
 **Location**: [src/controller/resources.rs](../src/controller/resources.rs) - `ensure_pvc` and `ensure_config_map`
 
 ```rust
@@ -37,36 +41,42 @@ resources::ensure_config_map(client, node, None, ctx.enable_mtls).await?;  // At
 ```
 
 **Mechanism**:
+
 - K8s API operations are atomic at the resource level
 - If ConfigMap creation fails, the entire `apply_or_emit` block fails
 - Kubernetes runtime requeues the reconciliation
 - Next attempt retries both operations, not just the failed one
 
 ### Related Tests
+
 - `src/controller/reconciler_test.rs`: Tests simulation of resource creation failures
 
 ---
 
 ## Edge Case 2: Service Mesh Configuration Applied Before Resources Exist
 
-### Scenario
+### Scenario (EC2)
+
 User specifies both `service_mesh` config and `validator_config`. If service mesh resources are created before the Validator Pod exists, the service mesh selector won't match anything, making mTLS ineffective.
 
-### TLA+ Model Coverage
+### TLA+ Model Coverage (EC2)
+
 **Property**: `ResourcesImplyValidSpec` + `HealthCheckRequiresResources`
 
 ```tla
 (GetNode(n).state = "HealthChecking") => GetNode(n).hasResources = TRUE
 ```
 
-### Root Cause Without Fix
+### Root Cause Without Fix (EC2)
+
 ```rust
 // BAD: Could be done in parallel or out of order
 ensure_deployment(client, node).await?;
 ensure_service_mesh(client, node).await?;  // Before pod actually exists
 ```
 
-### Fix Applied
+### Fix Applied (EC2)
+
 **Location**: [src/controller/reconciler.rs](../src/controller/reconciler.rs#L1031-1038) - Steps 1-12
 
 ```rust
@@ -87,11 +97,13 @@ if node.spec.service_mesh.is_some() {
 ```
 
 **Ordering enforced**:
+
 1. Resource creation (PVC, ConfigMap, Deployment, StatefulSet)
 2. Health verification (Pod is running and healthy)
 3. Service mesh configuration (selectors now match live Pods)
 
-### Verification
+### Verification (EC2)
+
 - `tests/service_mesh_e2e_test.rs`: Tests service mesh configuration after resource creation
 - Property `ServiceMeshCleanupOrder` ensures dependency ordering
 
@@ -99,10 +111,12 @@ if node.spec.service_mesh.is_some() {
 
 ## Edge Case 3: Finalizer Removed Before Service Mesh Cleanup Completes
 
-### Scenario
+### Scenario (EC3)
+
 Deletion is triggered. The finalizer hook starts cleanup, but the code exits before service mesh resources are deleted. Kubernetes immediately removes the CRD from etcd despite cleanup not completing.
 
-### TLA+ Model Coverage
+### TLA+ Model Coverage (EC3)
+
 **Property**: `FinalizerCompleteness`
 
 ```tla
@@ -111,7 +125,8 @@ FinalizerCompleteness ==
         (GetNode(n).state \in {"NotFound", ..., "Deleted"})
 ```
 
-### Root Cause Without Fix
+### Root Cause Without Fix (EC3)
+
 ```rust
 // BAD: Finalizer could be removed with isFinalizing = TRUE and resources still exist
 if error_occurred {
@@ -119,7 +134,8 @@ if error_occurred {
 }
 ```
 
-### Fix Applied
+### Fix Applied (EC3)
+
 **Location**: [src/controller/reconciler.rs](../src/controller/reconciler.rs#L1107-1120) - Cleanup sequence
 
 ```rust
@@ -155,7 +171,8 @@ finalizer(&api, STELLAR_NODE_FINALIZER, obj, |event| async {
 }).await
 ```
 
-### Guarantee
+### Guarantee (EC3)
+
 - ✅ Finalizer present ⟺ Cleanup may still be needed
 - ✅ Finalizer removed ⇒ Cleanup is complete
 - ✅ Cannot remove finalizer without completing cleanup
@@ -164,10 +181,12 @@ finalizer(&api, STELLAR_NODE_FINALIZER, obj, |event| async {
 
 ## Edge Case 4: Spec Update While Deletion in Progress
 
-### Scenario
+### Scenario (EC4)
+
 User creates a node, then immediately updates the spec while deletion is being processed. The reconciler could attempt to create new resources while cleaning up old ones (concurrent operations).
 
-### TLA+ Model Coverage
+### TLA+ Model Coverage (EC4)
+
 **Property**: `NoRaceConditions`
 
 ```tla
@@ -175,7 +194,8 @@ NoRaceConditions ==
     ~(GetNode(n).state = "CreatingResources" /\ GetNode(n).state = "CleanupInProgress")
 ```
 
-### Root Cause Without Fix
+### Root Cause Without Fix (EC4)
+
 ```rust
 // BAD: Both paths could execute concurrently
 if deletion_requested {
@@ -186,7 +206,8 @@ if spec_changed {
 }
 ```
 
-### Fix Applied
+### Fix Applied (EC4)
+
 **Location**: [src/controller/reconciler.rs](../src/controller/reconciler.rs#L245-265) - Finalizer pattern
 
 ```rust
@@ -199,12 +220,14 @@ finalizer(&api, STELLAR_NODE_FINALIZER, obj, |event| async {
 ```
 
 **How it works**:
+
 1. **Apply path**: Used when finalizer not present, or `deletionTimestamp` is None
 2. **Cleanup path**: Used when finalizer present AND `deletionTimestamp` is set
 3. **Mutual exclusion**: kube-rs ensures these paths never run concurrently
 4. **Cleanup takes precedence**: Once deletion is triggered, cleanup path is used exclusively
 
-### Verification
+### Verification (EC4)
+
 - Kubernetes guarantees only one finalizer hook runs at a time per resource
 - `src/controller/finalizers.rs` documents this pattern
 - Test: `reconciler_test.rs` includes deletion during reconciliation tests
@@ -213,10 +236,12 @@ finalizer(&api, STELLAR_NODE_FINALIZER, obj, |event| async {
 
 ## Edge Case 5: Health Check Timeout During Validation
 
-### Scenario
+### Scenario (EC5)
+
 Health check is running but takes longer than expected. Meanwhile, another reconciliation is triggered. Should we cancel the pending health check or let it complete?
 
-### TLA+ Model Coverage
+### TLA+ Model Coverage (EC5)
+
 **Property**: `HealthCheckCompletes`
 
 ```tla
@@ -225,12 +250,14 @@ HealthCheckCompletes ==
         (GetNode(n).health \in {"healthy", "unhealthy"})
 ```
 
-### Root Cause Without Fix
+### Root Cause Without Fix (EC5)
+
 - Without timeout: Health check could hang indefinitely
 - With short timeout: Real delays cause spurious failures
 - No idempotency: Retrying health check doesn't accumulate errors
 
-### Fix Applied
+### Fix Applied (EC5)
+
 **Location**: [src/controller/health.rs](../src/controller/health.rs) - Health check implementation
 
 ```rust
@@ -252,12 +279,14 @@ pub async fn check_node_health(client: &Client, node: &StellarNode) -> Result<He
 ```
 
 **Mechanism**:
+
 - Each reconciliation performs a fresh health check
 - Timeout prevents waiting forever on bad nodes
 - Requeue ensures retry without accumulating state
 - `requeu with Duration::from_secs(10)` gives node time to recover
 
 ### Related Code
+
 - [src/controller/archive_health.rs](../src/controller/archive_health.rs) - Archive health check with timeout
 - Tests: Health check timeout tests in reconciler_test.rs
 
@@ -265,18 +294,22 @@ pub async fn check_node_health(client: &Client, node: &StellarNode) -> Result<He
 
 ## Edge Case 6: ServiceMesh Config with Invalid YAML Cannot Serialize
 
-### Scenario
+### Scenario (EC6)
+
 User provides `service_mesh.istio.circuit_breaker.consecutive_errors = 0`, which violates the invariant that this must be ≥ 1. The validation should catch this before attempting to create resources.
 
-### TLA+ Model Coverage
+### TLA+ Model Coverage (EC6)
+
 **Property**: `InvalidSpecNeverRunning`
 
 ```tla
 (GetNode(n).spec_valid = "invalid") => (GetNode(n).state /= "Running")
 ```
 
-### Root Cause Without Fix
+### Root Cause Without Fix (EC6)
+
 Without validation:
+
 ```rust
 // BAD: No checks, invalid config reaches K8s
 let circuit_breaker: CircuitBreakerConfig = user_provided_config;
@@ -284,7 +317,8 @@ client.create(DestinationRule::from(circuit_breaker)).await?;
 // K8s accepts invalid YAML, behavior undefined
 ```
 
-### Fix Applied
+### Fix Applied (EC6)
+
 **Location**: [src/crd/stellar_node.rs](../src/crd/stellar_node.rs#L691-745) - `validate_service_mesh()`
 
 ```rust
@@ -316,12 +350,14 @@ pub fn validate_service_mesh(service_mesh: &ServiceMeshConfig) -> Result<(), Vec
 ```
 
 **Validation happens**:
+
 1. In `apply_stellar_node()` at the very beginning (before trying to create any resources)
 2. Errors are formatted and emitted as Kubernetes Events
 3. Status is updated to "Failed" with detailed error messages
 4. Node cannot progress to "Running" state
 
 ### User Experience
+
 ```
 $ kubectl describe stellarnode my-validator
 Status:
@@ -335,13 +371,16 @@ Status:
 
 ## Edge Case 7: Cross-Cluster Service Mesh Conflicts
 
-### Scenario
+### Scenario (EC7)
+
 Two clusters (A and B) have overlapping service mesh configurations. Service mesh global policies might conflict if they're not cluster-scoped.
 
-### TLA+ Model Coverage
+### TLA+ Model Coverage (EC7)
+
 **Property**: `ResourcesImplyValidSpec` - Ensures each cluster validates independently
 
 ### Mitigation Through Design
+
 While not explicitly proven in the state machine (multi-cluster is out of scope), the design prevents conflicts:
 
 **Location**: [src/controller/service_mesh.rs](../src/controller/service_mesh.rs) - Resource ownership
@@ -363,38 +402,45 @@ pub async fn ensure_peer_authentication(client: &Client, node: &StellarNode) -> 
 ```
 
 **Safety measures**:
+
 - Resources are namespaced (cluster-aware)
 - Owner references link to StellarNode (enables garbage collection)
 - Each node's service mesh is independent
 
 ### Assumption
+
 Cross-cluster coordination is handled at a higher level (e.g., Flux, ArgoCD sync). Each cluster reconciles independently.
 
 ---
 
 ## Edge Case 8: Network Partition During Cleanup
 
-### Scenario
+### Scenario (EC8)
+
 Cleanup is in progress. Network partition occurs:
+
 - Reconciler can't reach K8s API
 - Finalizer removal can't complete
 - User can't delete the node
 
-### TLA+ Model Coverage
+### TLA+ Model Coverage (EC8)
+
 **Property**: `CleanupEventuallyCompletes`
 
 ```tla
 (GetNode(n).isFinalizing = TRUE) ~> (GetNode(n).state = "Deleted")
 ```
 
-### Root Cause Without Fix
+### Root Cause Without Fix (EC8)
+
 ```rust
 // BAD: If delete fails, finalizer stays and node is stuck
 service_mesh::delete_service_mesh_resources(client, node).await?;  // Network error!
 // Execution stops here, finalizer not removed, node stuck Forever
 ```
 
-### Fix Applied
+### Fix Applied (EC8)
+
 **Location**: [src/controller/reconciler.rs](../src/controller/reconciler.rs#L1108-1120)
 
 ```rust
@@ -418,12 +464,14 @@ pub(crate) async fn cleanup_stellar_node(
 ```
 
 ### Recovery Mechanism
+
 1. **Network comes back**: Next reconciliation attempt will retry cleanup
 2. **Cleanup is idempotent**: Safe to call multiple times
 3. **Finalizer removal only after success**: But with error logging
 4. **Exponential backoff**: Kubernetes runtime handles requeue delays
 
 ### Usage Pattern
+
 ```rust
 // Don't fail on service mesh cleanup errors - log and continue
 if let Err(_) = service_mesh::delete_service_mesh_resources(...).await {
@@ -437,13 +485,16 @@ if let Err(_) = service_mesh::delete_service_mesh_resources(...).await {
 
 ## Edge Case 9: MaxReconcileSteps Counter Prevents Infinite Loops
 
-### Scenario
+### Scenario (EC9)
+
 Bug in reconciler causes infinite state transitions within a single reconciliation cycle. Without a counter, the reconciler could consume CPU indefinitely.
 
-### TLA+ Model Coverage
+### TLA+ Model Coverage (EC9)
+
 **Property**: All actions check `reconcileSteps < MAX_RECONCILE_STEPS`
 
-### Implementation
+### Implementation (EC9)
+
 **Location**: formal_verification/StellarReconciler.tla
 
 ```tla
@@ -457,6 +508,7 @@ CreateNode(n) ==
 ```
 
 ### Real Implementation
+
 While Rust code doesn't explicitly count steps (Kubernetes runtime handles timing), the TLA+ model proves that bounded steps prevent infinite loops within each reconciliation:
 
 - Maximum steps before requeue: ~20 transitions
@@ -464,7 +516,9 @@ While Rust code doesn't explicitly count steps (Kubernetes runtime handles timin
 - No infinite loops possible within one reconciliation
 
 ### In Practice
+
 Early return with requeue prevents indefinite loops:
+
 ```rust
 // If we're not making progress
 if health_check_fails {
@@ -476,17 +530,20 @@ if health_check_fails {
 
 ## Edge Case 10: StellarNode Spec Change During Reconciliation
 
-### Scenario
+### Scenario (EC10)
+
 User patches the StellarNode spec while reconciliation is in progress. The reconciler might use stale spec data.
 
-### Root Cause Without Fix
+### Root Cause Without Fix (EC10)
+
 ```rust
 // BAD: Stale reference
 let spec = &node.spec;
 spawn_async(apply_resources(spec)).await;  // Outdated spec used
 ```
 
-### Fix Applied
+### Fix Applied (EC10)
+
 **Location**: [src/controller/reconciler.rs](../src/controller/reconciler.rs#L265-285) - Per-reconciliation snapshot
 
 ```rust
@@ -508,7 +565,8 @@ async fn reconcile(obj: Arc<StellarNode>, ctx: Arc<ControllerState>) -> Result<A
 }
 ```
 
-### Guarantee
+### Guarantee (EC10)
+
 - Each reconciliation cycle starts with a fresh fetch from the API
 - Spec changes trigger a new reconciliation (watch event)
 - No stale concurrent operations
@@ -517,13 +575,16 @@ async fn reconcile(obj: Arc<StellarNode>, ctx: Arc<ControllerState>) -> Result<A
 
 ## Edge Case 11: Resource Quota Exceeded During Creation
 
-### Scenario
+### Scenario (EC11)
+
 Node creation requires resources that exceed namespace quotas. CreateDeployment fails. Subsequent health checks also fail. System should report this clearly to the user.
 
-### TLA+ Model Coverage
+### TLA+ Model Coverage (EC11)
+
 **Property**: `ResourceCreationCompletes` - Must reach a terminal state
 
-### Implementation
+### Implementation (EC11)
+
 **Location**: [src/controller/resources.rs](../src/controller/resources.rs)
 
 ```rust
@@ -544,6 +605,7 @@ pub async fn ensure_deployment(client: &Client, node: &StellarNode) -> Result<()
 ```
 
 ### User Visibility
+
 ```console
 $ kubectl describe stellarnode my-validator
 Status:
@@ -555,7 +617,9 @@ Events:
 ```
 
 ### Recovery Path
+
 User either:
+
 1. Increases resource quota
 2. Adjusts node resource requests
 3. Deletes other nodes to free quota
@@ -566,10 +630,12 @@ Operator automatically retries when conditions improve.
 
 ## Edge Case 12: Stale Status from Previous Crashed Reconciler
 
-### Scenario
+### Scenario (EC12)
+
 Reconciler pod crashes while node status shows "Running" with stale metrics. New reconciler starts and sees old status. Should it trust stale status or re-verify?
 
-### Root Cause Without Fix
+### Root Cause Without Fix (EC12)
+
 ```rust
 // BAD: Trust stale status
 if node.status.unwrap_or_default().state == "Running" {
@@ -577,7 +643,8 @@ if node.status.unwrap_or_default().state == "Running" {
 }
 ```
 
-### Fix Applied
+### Fix Applied (EC12)
+
 **Location**: [src/controller/reconciler.rs](../src/controller/reconciler.rs#L300-350) - Always re-validate
 
 ```rust
@@ -607,12 +674,11 @@ pub(crate) async fn apply_stellar_node(
 }
 ```
 
-### Guarantee
+### Guarantee (EC12)
+
 - Status is recalculated from scratch each reconciliation
 - Old status is never trusted
 - Crashed reconciler restart naturally re-discovers correct state
-
-
 
 ---
 
@@ -643,4 +709,3 @@ pub(crate) async fn apply_stellar_node(
 - Validation: [src/crd/stellar_node.rs](../src/crd/stellar_node.rs#L691)
 - Tests: [src/controller/reconciler_test.rs](../src/controller/reconciler_test.rs)
 - Formal model: StellarReconciler.tla
-

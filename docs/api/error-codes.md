@@ -5,26 +5,32 @@ This page documents common API error codes and how to troubleshoot them.
 ## Common Error Responses
 
 ### `400 Bad Request`
+
 - Cause: malformed request body or invalid query parameters.
 - Fix: validate JSON syntax and required fields.
 
 ### `401 Unauthorized`
+
 - Cause: missing or invalid authentication token.
 - Fix: confirm the operator and webhook are configured with the correct auth mechanism.
 
 ### `403 Forbidden`
+
 - Cause: RBAC or API permission issues.
 - Fix: verify Kubernetes service account permissions and admission webhook access.
 
 ### `404 Not Found`
+
 - Cause: requested resource does not exist.
 - Fix: ensure the `namespace` and `name` are correct and the `StellarNode` resource was created.
 
 ### `422 Unprocessable Entity`
+
 - Cause: CRD validation failed or resource spec is invalid.
 - Fix: review `docs/api-reference.md` for valid field names and structure.
 
 ### `500 Internal Server Error`
+
 - Cause: transient operator failure or webhook processing error.
 - Fix: inspect operator logs, restart the operator pod if necessary, and review validation policy logic.
 

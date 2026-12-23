@@ -107,11 +107,12 @@ The Stellar-K8s operator integrates with [ExternalDNS](https://github.com/kubern
 ### How it Works
 
 When `externalDns` is configured for a `StellarNode`, the operator:
-1.  Adds `external-dns.alpha.kubernetes.io/hostname` to the Service (for Validators) or Ingress (for Horizon/Soroban).
-2.  Automatically generates a `_stellar-peering._tcp` SRV record for each validator.
-3.  Sets a low TTL (default 300s, configurable) to ensure rapid convergence during pod restarts.
 
-### Configuration
+1. Adds `external-dns.alpha.kubernetes.io/hostname` to the Service (for Validators) or Ingress (for Horizon/Soroban).
+2. Automatically generates a `_stellar-peering._tcp` SRV record for each validator.
+3. Sets a low TTL (default 300s, configurable) to ensure rapid convergence during pod restarts.
+
+### ExternalDNS Configuration
 
 Add the `externalDns` block to your `validatorConfig` (for Validators) or `ingress` (for Horizon/Soroban):
 
@@ -125,19 +126,22 @@ spec:
 ```
 
 For Validators, this will generate two records:
--   `A` record for `validator-1.example.com`
--   `SRV` record for `_stellar-peering._tcp.validator-1.example.com`
+
+- `A` record for `validator-1.example.com`
+- `SRV` record for `_stellar-peering._tcp.validator-1.example.com`
 
 ### Cloud Provider Setup
 
 #### AWS Route53
 
 To use ExternalDNS with AWS Route53, ensure:
-1.  ExternalDNS is installed in your cluster with the `aws` provider.
-2.  The node's IAM role (or service account via IRSA) has permissions to manage Route53 records.
-3.  The `txtOwnerId` matches your ExternalDNS configuration.
+
+1. ExternalDNS is installed in your cluster with the `aws` provider.
+2. The node's IAM role (or service account via IRSA) has permissions to manage Route53 records.
+3. The `txtOwnerId` matches your ExternalDNS configuration.
 
 **IAM Policy Example:**
+
 ```json
 {
   "Version": "2012-10-17",
@@ -168,11 +172,13 @@ To use ExternalDNS with AWS Route53, ensure:
 #### Google Cloud DNS
 
 To use ExternalDNS with Google Cloud DNS, ensure:
-1.  ExternalDNS is installed with the `google` provider.
-2.  The Google Cloud project has the Cloud DNS API enabled.
-3.  The service account has the `roles/dns.admin` role.
+
+1. ExternalDNS is installed with the `google` provider.
+2. The Google Cloud project has the Cloud DNS API enabled.
+3. The service account has the `roles/dns.admin` role.
 
 **Workload Identity Setup:**
+
 ```bash
 gcloud iam service-accounts add-iam-policy-binding \
   --role roles/iam.workloadIdentityUser \
@@ -232,6 +238,7 @@ if node.spec.node_type == NodeType::Validator && health_result.healthy {
 ```
 
 This ensures:
+
 - Config reload only happens when the node is healthy
 - Validators automatically pick up new peers
 - No manual intervention required
@@ -290,6 +297,7 @@ kubectl get configmap stellar-peers -n stellar-system -o jsonpath='{.data.peer_c
 ### Service Not Ready
 
 If a validator's Service doesn't have an IP yet:
+
 - The peer is skipped in that reconciliation cycle
 - It will be picked up in the next cycle when the Service is ready
 - No errors are logged (expected during startup)
@@ -297,6 +305,7 @@ If a validator's Service doesn't have an IP yet:
 ### Pod Not Ready
 
 If a validator pod is not healthy:
+
 - Config reload is not triggered
 - The peer remains in the ConfigMap
 - Config reload will be attempted in the next reconciliation cycle
@@ -304,6 +313,7 @@ If a validator pod is not healthy:
 ### Network Issues
 
 If the HTTP command to trigger config-reload fails:
+
 - A warning is logged
 - The peer remains in the ConfigMap
 - The next reconciliation cycle will retry
@@ -370,11 +380,13 @@ kubectl logs -f <validator-pod> -n stellar-nodes | grep "config-reload"
 **Symptom**: ConfigMap is empty or missing peers
 
 **Causes**:
+
 1. Validators are suspended
 2. Services don't have IPs yet
 3. Peer discovery manager crashed
 
 **Solution**:
+
 ```bash
 # Check if validators are running
 kubectl get stellarnodes -A
@@ -391,11 +403,13 @@ kubectl logs deployment/stellar-operator -n stellar-system | grep "peer discover
 **Symptom**: Peers are discovered but validators don't pick them up
 
 **Causes**:
+
 1. Validator pod is not healthy
 2. Pod IP is not available
 3. HTTP command endpoint is not responding
 
 **Solution**:
+
 ```bash
 # Check validator health
 kubectl get stellarnodes -A -o wide
@@ -412,11 +426,13 @@ kubectl exec <validator-pod> -- curl http://localhost:11626/http-command?admin=t
 **Symptom**: New validators are created but not added to ConfigMap
 
 **Causes**:
+
 1. Peer discovery manager has insufficient permissions
 2. ConfigMap namespace doesn't exist
 3. Watcher is lagging
 
 **Solution**:
+
 ```bash
 # Verify RBAC permissions
 kubectl get clusterrole stellar-operator -o yaml | grep -A 20 "configmaps"
@@ -433,6 +449,7 @@ kubectl logs deployment/stellar-operator -n stellar-system | grep "watcher"
 ### RBAC Requirements
 
 The operator needs permissions to:
+
 - List and watch StellarNode resources (all namespaces)
 - Get Service resources (all namespaces)
 - Get Pod resources (all namespaces)

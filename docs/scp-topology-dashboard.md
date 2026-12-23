@@ -37,6 +37,7 @@ GET /api/v1/quorum/topology
 Returns a one-shot JSON snapshot of the current topology. Useful for scripting or CI checks.
 
 **Example:**
+
 ```bash
 curl http://localhost:9090/api/v1/quorum/topology | jq .
 ```
@@ -50,6 +51,7 @@ GET /api/v1/quorum/topology/stream
 Upgrades to a WebSocket connection. The server pushes a fresh `QuorumTopologyResponse` JSON frame every **5 seconds** until the client disconnects.
 
 **Example (wscat):**
+
 ```bash
 wscat -c ws://localhost:9090/api/v1/quorum/topology/stream
 ```
@@ -114,6 +116,7 @@ The dashboard renders a **D3.js force-directed graph**:
 Edges are directed arrows showing which nodes each validator includes in its quorum set.
 
 **Interactions:**
+
 - **Drag** — move individual nodes to reposition the graph
 - **Scroll / pinch** — zoom in and out
 - **Hover** — tooltip showing the full node ID, phase, threshold, and status
@@ -126,6 +129,7 @@ The operator queries every running pod that carries the label
 `app.kubernetes.io/name=stellar-node,stellar.org/node-type=Validator`
 
 For each pod IP it calls:
+
 ```
 GET http://{pod_ip}:11626/scp?limit=1
 ```
@@ -137,6 +141,7 @@ This is the standard Stellar Core HTTP admin API, available on port 11626 inside
 ## Stall Detection
 
 A node is considered **stalled** when:
+
 - Its SCP phase is `UNKNOWN` (the pod is unreachable), or
 - Its ballot counter is `0` and phase is `PREPARE` (the node never advanced past its initial state)
 
@@ -146,23 +151,23 @@ In a streaming WebSocket session, the client-side `StallTracker` also flags node
 
 ## Troubleshooting
 
-**Graph shows no nodes**
+### Graph shows no nodes
 
 - Ensure at least one Validator pod is running and labelled with `stellar.org/node-type=Validator`.
 - Check the operator logs for "SCP query failed for pod" messages.
 - Verify port 11626 is reachable between the operator pod and validator pods (same namespace or correct NetworkPolicy).
 
-**WebSocket status shows "error"**
+### WebSocket status shows "error"
 
 - Confirm the operator is running and the port-forward is active.
 - Some browsers block mixed-content WebSocket connections (ws:// from an https:// page). Use the matching protocol.
 
-**Node shows phase "UNKNOWN"**
+### Node shows phase "UNKNOWN"
 
 - The validator pod is running but its Stellar Core HTTP API is not responding on port 11626.
 - Check the validator pod logs: `kubectl logs -n stellar <pod-name>`.
 
-**Critical nodes flagged in red**
+### Critical nodes flagged in red
 
 - This means removing those validators would break quorum intersection across the cluster.
 - Consider adding additional validators to reduce the fragility of the quorum set.

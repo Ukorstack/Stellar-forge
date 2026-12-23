@@ -149,6 +149,7 @@
   "style": "dark",
   "tags": ["stellar", "profiling", "performance"],
   "title": "Stellar Operator — Performance Profiling",
+  "description": "Shows CPU and heap profiles captured by the Stellar Operator, profiling endpoint auth failures, resident set size and live heap bytes, last CPU capture wall time, and the RSS growth rate.",
   "uid": "stellar-profiling-v1",
   "version": 1
 }

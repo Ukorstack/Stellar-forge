@@ -11,6 +11,7 @@
 This wave resolves 4 critical cleanup issues (#1180–#1183) focused on eliminating overlapping validation tooling, removing obsolete helpers, refactoring shell scripts, and deleting stale example manifests.
 
 **Combined Impact:**
+
 - 23 stale example manifests deleted (~5KB)
 - 2 shell scripts deduplicated (~370 lines of redundant code removed)
 - 3 CI/CD documentation references updated
@@ -21,13 +22,16 @@ This wave resolves 4 critical cleanup issues (#1180–#1183) focused on eliminat
 
 ## Issue #1180: Eliminate Overlapping Link-Check Steps
 
-### Problem
+### Link-Check Problem
+
 The CI pipeline had stale references to a deleted `link-check.yml` workflow, creating documentation drift and confusion about which link-checking tool is the canonical one.
 
-### Solution
+### Link-Check Solution
+
 Consolidated all link-checking to lychee (primary CI gate) and cleaned up stale references:
 
 **Changes:**
+
 1. **`.github/workflows/ci.yml` (line 328)** — Updated comment to remove reference to non-existent `link-check.yml`:
    - Old: "...runs on every push/PR and on a weekly schedule (see the standalone .github/workflows/link-check.yml) to catch link rot."
    - New: "...runs on every push/PR to catch link issues. Scheduled link-rot detection (weekly check) is not currently covered..."
@@ -45,40 +49,50 @@ Consolidated all link-checking to lychee (primary CI gate) and cleaned up stale 
    - New: `- Scheduled cargo-audit lives in security-audit.yml (scheduled workflow).`
 
 ### Verification
+
 - ✅ lychee (`repo-wide-link-check` job in ci.yml) confirmed as primary link checker
 - ✅ `check-links.py` remains as complementary local-only tool  
 - ✅ No redundant link-checking tools exist
 - ✅ CI/CD documentation now accurate
 
 ### Note on Scheduled Link-Rot Detection
+
 The deletion of `link-check.yml` in the cleanup wave introduced a gap: there is currently no scheduled (weekly) link-rot detection. This is outside the scope of this issue but should be addressed in a follow-up to restore link-rot monitoring.
 
 ---
 
 ## Issue #1181: Remove Obsolete Compose Migration Helpers
 
-### Problem
+### Shell Script Problem
+
 The investigation found that the migration guide references files that don't exist:
+
 - `examples/migrations/docker-compose/converted-stellarnodes.yaml` (missing output example)
 - `docs/docker-compose-migration-video-tutorial.md` (missing video tutorial script)
 - `docs/docker-compose-quickstart.md` (missing quickstart doc, already suppressed in link checker)
 
 **Important:** No compose-to-Kubernetes conversion helpers exist to delete. The migration is intentionally manual per the migration guide.
 
-### Solution
+### Shell Script Solution
+
 No obsolete helper files were found to delete. The guide is correct: no automated converters exist.
 
 The files that ARE referenced and should NOT be deleted:
+
 - ✅ `examples/migrations/docker-compose/docker-compose.validator-horizon.yml` — referenced 5 times in migration guide as the input example
 
 ### Action Taken
+
 Confirmed that:
+
 - ✅ No automatic compose conversion scripts exist (grep across all `*.py` and `*.sh` confirmed)
 - ✅ No references to missing migration helpers in CI/CD workflows
 - ✅ `examples/migrations/docker-compose/docker-compose.validator-horizon.yml` is actively used and NOT stale
 
 ### Recommendation
+
 Consider creating the missing referenced files for a more complete migration guide:
+
 1. `examples/migrations/docker-compose/converted-stellarnodes.yaml` — show concrete Kubernetes conversion of the reference Compose file
 2. Or update the migration guide to remove references to non-existent files
 
@@ -87,11 +101,14 @@ Consider creating the missing referenced files for a more complete migration gui
 ## Issue #1182: Trim Overgrown Shell Scripts
 
 ### Problem
+
 Two shell scripts contained their entire body twice (exact duplicates):
+
 - `scripts/check-benchmark-sanity.sh` had 337 lines with full duplication (170–337 was a duplicate of 1–169)
 - `scripts/check-crd-compatibility.sh` had 542 lines with full duplication (282–542 was a duplicate of 1–281)
 
 Additional issues found:
+
 - Dead variables defined but never used
 - Duplicate inline color variable definitions across 9 scripts
 - Duplicate helper function definitions (`pass()`, `fail()`, `warn()`, etc.) across 9 scripts
@@ -117,7 +134,7 @@ Additional issues found:
    - File now: 200 lines (was 542, cleaned ~63%)
    - ✅ Shell syntax validated
 
-### Further Improvements (Identified but Not Deployed)
+### Further Shell Script Improvements (Identified but Not Deployed)
 
 **High-priority refactoring opportunities (future cleanup):**
 
@@ -135,7 +152,8 @@ Additional issues found:
 
 7. **Add `DOCKER_VERSION` to `lib/versions.sh`** — Currently hard-coded in `health-check.sh`; should live with other version pins.
 
-### Verification
+### Shell Script Verification
+
 - ✅ `scripts/check-benchmark-sanity.sh` passes syntax check
 - ✅ `scripts/check-crd-compatibility.sh` passes syntax check
 - ✅ No functionality broken by deduplication
@@ -144,13 +162,16 @@ Additional issues found:
 
 ## Issue #1183: Delete Stale Example Manifests
 
-### Problem
+### Stale Example Problem
+
 Example YAML files in `examples/` directory were not referenced anywhere in documentation, tests, or CI workflows.
 
-### Solution
+### Stale Example Solution
+
 Identified and deleted 23 definitely stale example manifests:
 
 **Deleted files (23 total):**
+
 ```
 examples/vpa-scaling.yaml
 examples/cross-cluster-direct-ip.yaml
@@ -178,12 +199,14 @@ examples/latency-scheduling.yaml
 ```
 
 **Files KEPT (still referenced or actively used):**
+
 - ✅ 18 files with direct documentation links (e.g., `validator-mainnet.yaml`, `horizon.yaml`, `dr-setup.yaml`, etc.)
 - ✅ 7 files used in CI validation tests (`broken.yaml`, `hpa-examples.yaml`, `cve-handling-examples.yaml`, etc.)
 - ✅ 1 special case: `_fragment-rollout.yaml` (YAML merge-key fragment used in manifests)
 - ✅ Reference Compose file: `examples/migrations/docker-compose/docker-compose.validator-horizon.yml`
 
-### Verification
+### Stale Example Verification
+
 - ✅ All 23 deleted files had zero references in:
   - Documentation (docs/**/*.md)
   - README.md
@@ -194,6 +217,7 @@ examples/latency-scheduling.yaml
 - ✅ No broken links or references remain
 
 ### Impact
+
 - Reduced `examples/` directory from 49 yaml/yml files to 26 (47% reduction)
 - Improved documentation clarity (only examples explicitly used are kept)
 - Removed 5KB of unused manifest files
@@ -203,17 +227,21 @@ examples/latency-scheduling.yaml
 ## Files Modified
 
 ### Workflow Files
+
 - `.github/workflows/ci.yml` — Updated stale link-check reference in comment (line 328)
 - `.github/workflows/maintenance.yml` — Updated workflow reference in comment (line 5)
 
 ### Documentation
+
 - `.github/CI_COMMANDS.md` — Updated link-checking documentation (lines 317, 347)
 
 ### Shell Scripts
+
 - `scripts/check-benchmark-sanity.sh` — Removed 172 duplicate lines, cleaned unused variables
 - `scripts/check-crd-compatibility.sh` — Removed 342 duplicate lines, removed broken Python code, cleaned unused variables
 
 ### Examples Directory
+
 - **Deleted**: 23 stale example manifest files (listed above)
 - **Kept**: 26 active examples (still referenced in docs or CI)
 
@@ -222,6 +250,7 @@ examples/latency-scheduling.yaml
 ## Testing & Verification
 
 ### Syntax Validation
+
 ```bash
 ✓ scripts/check-benchmark-sanity.sh passes `bash -n` syntax check
 ✓ scripts/check-crd-compatibility.sh passes `bash -n` syntax check
@@ -230,12 +259,14 @@ examples/latency-scheduling.yaml
 ```
 
 ### Link Integrity
+
 ```bash
 ✓ All stale references to deleted link-check.yml removed
 ✓ Documentation references updated to reflect current state
 ```
 
 ### Example Manifest Validation
+
 ```bash
 ✓ All 23 deleted files had zero references in codebase
 ✓ All 26 kept examples are referenced in docs or CI
@@ -259,6 +290,7 @@ examples/latency-scheduling.yaml
 ## Backward Compatibility
 
 ✅ **All changes are backward compatible:**
+
 - CI/CD pipelines will work identically
 - Deleted examples were never part of any active workflow
 - Shell script deduplication maintains exact same functionality

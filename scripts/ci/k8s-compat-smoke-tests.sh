@@ -13,6 +13,25 @@
 # limitations under the License.
 set -euo pipefail
 
+usage() {
+  cat <<'EOF'
+Usage: k8s-compat-smoke-tests.sh [TARGET_VERSION]
+
+Validate the rendered Helm chart and config/samples manifests with kubeconform.
+Arguments:
+  TARGET_VERSION  Target Kubernetes version to validate against (default: 1.30.0).
+EOF
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+  esac
+done
+
 echo "========================================"
 echo "Kubernetes Compatibility Smoke Tests..."
 echo "========================================"

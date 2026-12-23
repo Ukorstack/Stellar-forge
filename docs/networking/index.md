@@ -46,7 +46,8 @@ This module covers:
 - Existing baseline docs: [../network-topology-management.md](../network-topology-management.md), [../metallb-bgp-anycast.md](../metallb-bgp-anycast.md), [../service-mesh.md](../service-mesh.md), [../mtls-guide.md](../mtls-guide.md)
 - Security hardening tie-in: [../security/incident-response-playbook.md](../security/incident-response-playbook.md)
 - DR tie-in: [../deployment-patterns/multi-region-dr.md](../deployment-patterns/multi-region-dr.md)
-# Network Configuration & CNI/BGP Integration Guide
+
+## Network Configuration & CNI/BGP Integration Guide
 
 This guide describes the network architecture, container network interface (CNI) configuration, border gateway protocol (BGP) routing, and service mesh integration for deploying **Stellar-K8s** in high-performance environments.
 
@@ -57,6 +58,7 @@ This guide describes the network architecture, container network interface (CNI)
 Stellar Core nodes communicate using a custom peer-to-peer (P2P) protocol over TCP port `11625`. The Rest API (Horizon) and Soroban RPC nodes communicate over HTTP/HTTPS (ports `8000` and `8080`).
 
 ### 1.1 Cluster Traffic Topology
+
 ```text
                ┌──────────────────────────────────────────┐
                │              Internet                    │
@@ -85,9 +87,12 @@ Stellar Core nodes communicate using a custom peer-to-peer (P2P) protocol over T
 Stellar-K8s supports advanced networking through industry-standard CNIs.
 
 ### 2.1 Calico CNI
+
 Calico provides high-performance networking and rich network security policies using standard Linux iptables or IPVS.
+
 - **Configuring Multi-Cluster Networking**: Enable Calico's IPpool encapsulation (VXLAN or IP-in-IP) for cross-subnet overlay routing.
 - **GlobalNetworkPolicy**: Define global policies to allow Stellar P2P ports across all namespaces:
+
   ```yaml
   apiVersion: projectcalico.org/v3
   kind: GlobalNetworkPolicy
@@ -111,9 +116,12 @@ Calico provides high-performance networking and rich network security policies u
   ```
 
 ### 2.2 Cilium CNI
+
 Cilium uses eBPF (Extended Berkeley Packet Filter) to route and secure network packets directly in the Linux kernel without iptables overhead.
+
 - **eBPF-based Host Routing**: Enables lower latency and higher throughput, crucial for Validator synchronization.
 - **CiliumNetworkPolicy**: Standard policy limiting ingress to authorized endpoints:
+
   ```yaml
   apiVersion: "cilium.io/v2"
   kind: CiliumNetworkPolicy
@@ -141,7 +149,9 @@ Cilium uses eBPF (Extended Berkeley Packet Filter) to route and secure network p
 BGP (Border Gateway Protocol) allows the Kubernetes cluster nodes to advertise Pod and Service IP blocks directly to the physical network routers.
 
 ### 3.1 Calico BGP Configuration
+
 To configure BGP peering with external top-of-rack (ToR) switches:
+
 ```yaml
 apiVersion: projectcalico.org/v3
 kind: BGPPeer
@@ -153,7 +163,9 @@ spec:
 ```
 
 ### 3.2 MetalLB BGP Mode Configuration
+
 MetalLB implements load balancers in bare-metal clusters. In BGP mode, MetalLB establishes a BGP session with the router to advertise the LoadBalancer IP.
+
 ```yaml
 apiVersion: metallb.io/v1beta2
 kind: BGPPeer
@@ -189,11 +201,14 @@ spec:
 ## 4. Load Balancer Integration
 
 ### 4.1 MetalLB (Bare-Metal)
+
 - Set up MetalLB in either Layer 2 mode (ARP-based) or BGP mode as shown above.
 - In Layer 2 mode, ensure that `kube-proxy` config has `strictARP: true` enabled.
 
 ### 4.2 Cloud Provider Load Balancers
+
 For AWS deployments, use the AWS Load Balancer Controller to provision Network Load Balancers (NLBs) for low-latency TCP routing:
+
 ```yaml
 apiVersion: v1
 kind: Service
@@ -221,11 +236,15 @@ spec:
 Integrating a Service Mesh secures inter-pod communication through mutual TLS (mTLS).
 
 ### 5.1 Istio Service Mesh
+
 1. **Enable Sidecar Injection**: Label the namespace to inject Envoy proxies automatically:
+
    ```bash
    kubectl label namespace stellar istio-injection=enabled
    ```
+
 2. **Enforce Strict mTLS**:
+
    ```yaml
    apiVersion: security.istio.io/v1beta1
    kind: PeerAuthentication
@@ -238,7 +257,9 @@ Integrating a Service Mesh secures inter-pod communication through mutual TLS (m
    ```
 
 ### 5.2 Linkerd Service Mesh
+
 1. Inject the Linkerd proxy by adding the annotation to your `StellarNode` spec metadata:
+
    ```yaml
    spec:
      metadata:
@@ -251,12 +272,16 @@ Integrating a Service Mesh secures inter-pod communication through mutual TLS (m
 ## 6. Network Performance Tuning
 
 To optimize network throughput and reduce latency for high-speed blockchain state sync:
+
 1. **TCP Socket Buffers**: Increase sysctl socket memory allocation limits on the host nodes:
+
    ```bash
    sysctl -w net.core.rmem_max=16777216
    sysctl -w net.core.wmem_max=16777216
    ```
+
 2. **Cilium eBPF Host Routing**: Skip standard iptables connection tracking overhead using Cilium's direct routing model:
+
    ```bash
    helm upgrade cilium cilium/cilium --set bpf.masquerade=true --set hostServices.enabled=true
    ```
@@ -266,6 +291,7 @@ To optimize network throughput and reduce latency for high-speed blockchain stat
 ## 7. Troubleshooting and Common Issues
 
 Refer to the [Networking Troubleshooting Guide](../troubleshooting/networking.md) for step-by-step diagnostic actions for:
+
 - `Connection Refused`
 - `No Route to Host`
 - DNS Resolution Failures
@@ -277,7 +303,9 @@ Refer to the [Networking Troubleshooting Guide](../troubleshooting/networking.md
 ## 8. Network Monitoring & Metrics
 
 ### 8.1 Prometheus ServiceMonitor
+
 Create a ServiceMonitor to collect network performance metrics from the nodes:
+
 ```yaml
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
@@ -294,6 +322,7 @@ spec:
 ```
 
 ### 8.2 Recommended Grafana Panels
+
 - **Active Connections**: Track the total number of connected P2P peers.
 - **Network I/O Bytes**: Inbound and outbound bandwidth utilization.
 - **Packet Retransmission Rate**: High values indicate packet loss and potential CNI/network congestion.

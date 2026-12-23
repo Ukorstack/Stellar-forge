@@ -302,6 +302,7 @@ spec:
    - Integrate with SIEM
 
 7. **Metrics and Dashboards**
+
    ```
    stellar_security_vulnerabilities_total{severity, component}
    stellar_security_policy_violations_total{policy, namespace}
@@ -343,18 +344,21 @@ spec:
 ## Testing Strategy
 
 ### Unit Tests
+
 - Policy validation logic
 - Secret rotation algorithms
 - Compliance control mapping
 - Alert rule evaluation
 
 ### Integration Tests
+
 - Vulnerability scanner integration
 - Secret manager integration
 - Network policy application
 - SIEM event forwarding
 
 ### E2E Tests
+
 - Deploy pod with vulnerability (should be blocked)
 - Rotate secret and verify application restart
 - Violate network policy (should be denied)
@@ -362,6 +366,7 @@ spec:
 - Generate compliance report
 
 ### Security Tests
+
 - Penetration testing
 - Vulnerability assessment
 - Configuration security review
@@ -369,6 +374,7 @@ spec:
 - Network segmentation testing
 
 ### Compliance Tests
+
 - SOC2 control validation
 - GDPR data handling verification
 - PCI-DSS requirements (if applicable)

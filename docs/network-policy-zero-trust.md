@@ -46,14 +46,14 @@ The operator enforces network isolation at **two layers**:
 
 ### Horizon & Soroban RPC Nodes
 
-#### Ingress Rules (Allow)
+#### Horizon/RPC Ingress Rules (Allow)
 
 | Source | Port | Protocol | Purpose |
 |--------|------|----------|---------|
 | Any source (0.0.0.0/0) | 8000 | TCP | Public API endpoint |
 | Prometheus namespace | 9090 | TCP | Metrics scraping |
 
-#### Egress Rules (Allow)
+#### Horizon/RPC Egress Rules (Allow)
 
 | Destination | Port | Protocol | Purpose |
 |-------------|------|----------|---------|
@@ -154,6 +154,7 @@ from: Horizon pod
 ```
 
 This ensures:
+
 - Horizon can query the specific Core backend in its namespace
 - Cross-node Horizon pods cannot connect to random Core pods
 - Network isolation is maintained across namespaces
@@ -161,6 +162,7 @@ This ensures:
 ### Peer Discovery
 
 For validators, the policy extracts peers from the node config:
+
 - **IP-based peers**: Added as `ipBlock` CIDR rules
 - **Hostname-based peers**: Allowed via intra-namespace rule (DNS + pod selector)
 

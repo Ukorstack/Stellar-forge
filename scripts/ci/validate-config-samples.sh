@@ -13,6 +13,24 @@
 # limitations under the License.
 set -euo pipefail
 
+usage() {
+  cat <<'EOF'
+Usage: scripts/ci/validate-config-samples.sh [-h|--help]
+Validates YAML files in examples/ and config/samples/ with kubeconform (skipping _-prefixed fragments).
+Env: CI=true fails if kubeconform is missing (otherwise skips with exit 0).
+Options: -h, --help  Show this help and exit.
+EOF
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+  esac
+done
+
 echo "========================================"
 echo "Validating Configuration Samples..."
 echo "========================================"

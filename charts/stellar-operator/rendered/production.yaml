@@ -6,8 +6,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator
 rules:
 - apiGroups:
@@ -290,8 +290,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-namespace-reader
 rules:
 - apiGroups:
@@ -309,8 +309,7 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+
   name: stellar-operator-node-reader
 rules:
 - apiGroups:
@@ -329,8 +328,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -348,8 +347,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-namespace-reader
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -367,8 +366,7 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+
   name: stellar-operator-node-reader
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -388,8 +386,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-defaults
 ---
 apiVersion: v1
@@ -401,8 +399,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-otel-collector
 ---
 apiVersion: v1
@@ -416,8 +414,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-config
   namespace: stellar-system
 ---
@@ -428,8 +426,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellarnodes.stellar.org
 spec:
   group: stellar.org
@@ -917,8 +915,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: tenants.stellar.org
 spec:
   group: stellar.org
@@ -1007,8 +1005,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: tenantusages.stellar.org
 spec:
   group: stellar.org
@@ -1076,8 +1074,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator
 spec:
   replicas: 3
@@ -1246,8 +1244,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-otel-collector
 spec:
   replicas: 1
@@ -1327,8 +1325,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
     stellar.org/watcher-cloud: gcp
     stellar.org/watcher-region: europe-west1
   name: stellar-operator-watcher-europe-west1
@@ -1450,8 +1448,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
     stellar.org/watcher-cloud: aws
     stellar.org/watcher-region: us-east-1
   name: stellar-operator-watcher-us-east-1
@@ -1573,8 +1571,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
     stellar.org/watcher-cloud: aws
     stellar.org/watcher-region: us-west-2
   name: stellar-operator-watcher-us-west-2
@@ -1694,8 +1692,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-horizon-hpa
   namespace: stellar-mainnet
 spec:
@@ -1759,8 +1757,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-pre-install
   namespace: stellar-system
 spec:
@@ -1808,8 +1806,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-pre-upgrade
   namespace: stellar-system
 spec:
@@ -1826,7 +1824,7 @@ spec:
       - command:
         - /bin/sh
         - -c
-        - "\nset -e\necho \"=== Stellar Operator Pre-Upgrade Checks ===\"\n\n# Backup current CRD definitions\necho \"Backing up current CRD definitions...\"\nkubectl get crd stellarnodes.stellar.org -o yaml > /tmp/stellarnode-crd-backup.yaml 2>/dev/null || true\n\n# Check for running StellarNodes\necho \"Checking for active StellarNode resources...\"\nACTIVE_NODES=$(kubectl get stellarnodes --all-namespaces --no-headers 2>/dev/null | wc -l)\nif [ \"$ACTIVE_NODES\" -gt 0 ]; then\n  echo \"⚠ WARNING: Found $ACTIVE_NODES active StellarNode(s)\"\n  echo \"  Upgrade will proceed but nodes may experience brief disruption\"\n  kubectl get stellarnodes --all-namespaces\nelse\n  echo \"✓ No active StellarNodes found\"\nfi\n\n# Check operator deployment status\necho \"Checking current operator deployment...\"\nif kubectl get deployment stellar-operator -n stellar-system 2>/dev/null; then\n  READY_REPLICAS=$(kubectl get deployment stellar-operator -n stellar-system -o jsonpath='{.status.readyReplicas}' 2>/dev/null || echo \"0\")\n  DESIRED_REPLICAS=$(kubectl get deployment stellar-operator -n stellar-system -o jsonpath='{.spec.replicas}' 2>/dev/null || echo \"0\")\n  echo \"  Current replicas: $READY_REPLICAS/$DESIRED_REPLICAS\"\n\n  if [ \"$READY_REPLICAS\" != \"$DESIRED_REPLICAS\" ]; then\n    echo \"⚠ WARNING: Operator is not fully ready before upgrade\"\n  fi\nfi\n\n# Check for breaking changes in CRD schema\necho \"Validating CRD compatibility...\"\nCURRENT_VERSION=$(kubectl get crd stellarnodes.stellar.org -o jsonpath='{.spec.versions[0].name}' 2>/dev/null || echo \"unknown\")\necho \"  Current CRD version: $CURRENT_VERSION\"\n\n# Validate that no nodes are in critical state\necho \"Checking node health status...\"\nCRITICAL_NODES=$(kubectl get stellarnodes --all-namespaces -o json 2>/dev/null | \\\n  jq -r '.items[] | select(.status.phase == \"Failed\" or .status.phase == \"Error\") | .metadata.name' | wc -l)\n\nif [ \"$CRITICAL_NODES\" -gt 0 ]; then\n  echo \"⚠ WARNING: $CRITICAL_NODES node(s) in Failed/Error state\"\n  echo \"  Consider resolving these issues before upgrading\"\nfi\n\n# Check for pending PVCs\necho \"Checking for pending PVCs...\"\nPENDING_PVCS=$(kubectl get pvc --all-namespaces --field-selector=status.phase=Pending 2>/dev/null | grep stellar | wc -l || echo \"0\")\nif [ \"$PENDING_PVCS\" -gt 0 ]; then\n  echo \"⚠ WARNING: $PENDING_PVCS pending PVC(s) found\"\nfi\n\n# Verify rollback capability\necho \"Verifying rollback capability...\"\nHELM_HISTORY=$(helm history stellar-operator -n stellar-system --max 1 -o json 2>/dev/null || echo \"[]\")\nif [ \"$HELM_HISTORY\" != \"[]\" ]; then\n  echo \"✓ Previous release found - rollback is possible\"\nelse\n  echo \"⚠ WARNING: No previous release found - rollback may not be possible\"\nfi\n\n# Create upgrade checkpoint\necho \"Creating upgrade checkpoint...\"\nkubectl create configmap stellar-operator-upgrade-checkpoint \\\n  --from-literal=timestamp=\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" \\\n  --from-literal=from-version=\"0.1.0\" \\\n  --from-literal=active-nodes=\"$ACTIVE_NODES\" \\\n  -n stellar-system \\\n  --dry-run=client -o yaml | kubectl apply -f -\n\necho \"\"\necho \"=== Pre-Upgrade Checks Complete ===\"\necho \"✓ Ready to proceed with upgrade\"\necho \"\"\n"
+        - "\nset -e\necho \"=== Stellar Operator Pre-Upgrade Checks ===\"\n\n# Backup current CRD definitions\necho \"Backing up current CRD definitions...\"\nkubectl get crd stellarnodes.stellar.org -o yaml > /tmp/stellarnode-crd-backup.yaml 2>/dev/null || true\n\n# Check for running StellarNodes\necho \"Checking for active StellarNode resources...\"\nACTIVE_NODES=$(kubectl get stellarnodes --all-namespaces --no-headers 2>/dev/null | wc -l)\nif [ \"$ACTIVE_NODES\" -gt 0 ]; then\n  echo \"⚠ WARNING: Found $ACTIVE_NODES active StellarNode(s)\"\n  echo \"  Upgrade will proceed but nodes may experience brief disruption\"\n  kubectl get stellarnodes --all-namespaces\nelse\n  echo \"✓ No active StellarNodes found\"\nfi\n\n# Check operator deployment status\necho \"Checking current operator deployment...\"\nif kubectl get deployment stellar-operator -n stellar-system 2>/dev/null; then\n  READY_REPLICAS=$(kubectl get deployment stellar-operator -n stellar-system -o jsonpath='{.status.readyReplicas}' 2>/dev/null || echo \"0\")\n  DESIRED_REPLICAS=$(kubectl get deployment stellar-operator -n stellar-system -o jsonpath='{.spec.replicas}' 2>/dev/null || echo \"0\")\n  echo \"  Current replicas: $READY_REPLICAS/$DESIRED_REPLICAS\"\n\n  if [ \"$READY_REPLICAS\" != \"$DESIRED_REPLICAS\" ]; then\n    echo \"⚠ WARNING: Operator is not fully ready before upgrade\"\n  fi\nfi\n\n# Check for breaking changes in CRD schema\necho \"Validating CRD compatibility...\"\nCURRENT_VERSION=$(kubectl get crd stellarnodes.stellar.org -o jsonpath='{.spec.versions[0].name}' 2>/dev/null || echo \"unknown\")\necho \"  Current CRD version: $CURRENT_VERSION\"\n\n# Validate that no nodes are in critical state\necho \"Checking node health status...\"\nCRITICAL_NODES=$(kubectl get stellarnodes --all-namespaces -o json 2>/dev/null | \\\n  jq -r '.items[] | select(.status.phase == \"Failed\" or .status.phase == \"Error\") | .metadata.name' | wc -l)\n\nif [ \"$CRITICAL_NODES\" -gt 0 ]; then\n  echo \"⚠ WARNING: $CRITICAL_NODES node(s) in Failed/Error state\"\n  echo \"  Consider resolving these issues before upgrading\"\nfi\n\n# Check for pending PVCs\necho \"Checking for pending PVCs...\"\nPENDING_PVCS=$(kubectl get pvc --all-namespaces --field-selector=status.phase=Pending 2>/dev/null | grep stellar | wc -l || echo \"0\")\nif [ \"$PENDING_PVCS\" -gt 0 ]; then\n  echo \"⚠ WARNING: $PENDING_PVCS pending PVC(s) found\"\nfi\n\n# Verify rollback capability\necho \"Verifying rollback capability...\"\nHELM_HISTORY=$(helm history stellar-operator -n stellar-system --max 1 -o json 2>/dev/null || echo \"[]\")\nif [ \"$HELM_HISTORY\" != \"[]\" ]; then\n  echo \"✓ Previous release found - rollback is possible\"\nelse\n  echo \"⚠ WARNING: No previous release found - rollback may not be possible\"\nfi\n\n# Create upgrade checkpoint\necho \"Creating upgrade checkpoint...\"\nkubectl create configmap stellar-operator-upgrade-checkpoint \\\n  --from-literal=timestamp=\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" \\\n  --from-literal=from-version=\"3.1.0\" \\\n  --from-literal=active-nodes=\"$ACTIVE_NODES\" \\\n  -n stellar-system \\\n  --dry-run=client -o yaml | kubectl apply -f -\n\necho \"\"\necho \"=== Pre-Upgrade Checks Complete ===\"\necho \"✓ Ready to proceed with upgrade\"\necho \"\"\n"
         image: ghcr.io/stellar/stellar-k8s:0.1.0
         imagePullPolicy: IfNotPresent
         name: pre-upgrade-checks
@@ -1852,8 +1850,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
     stellar.org/network: mainnet
   name: stellar-system
 ---
@@ -2022,8 +2020,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-default-deny
   namespace: stellar-system
 spec:
@@ -2054,8 +2052,14 @@ spec:
   - from:
     - podSelector: {}
     ports:
+
     - port: 9090
       protocol: TCP
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: monitoring
+    ports:
     - port: 9090
       protocol: TCP
   - from:
@@ -2159,8 +2163,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-test
   namespace: stellar-system
 spec:
@@ -2193,8 +2197,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator
 spec:
   minAvailable: 2
@@ -2210,8 +2214,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator
 spec:
   ports:
@@ -2236,8 +2240,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-otel-collector
 spec:
   ports:
@@ -2264,8 +2268,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
     stellar.org/watcher-cloud: gcp
     stellar.org/watcher-region: europe-west1
   name: stellar-operator-watcher-europe-west1
@@ -2292,8 +2296,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
     stellar.org/watcher-cloud: aws
     stellar.org/watcher-region: us-east-1
   name: stellar-operator-watcher-us-east-1
@@ -2320,8 +2324,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
     stellar.org/watcher-cloud: aws
     stellar.org/watcher-region: us-west-2
   name: stellar-operator-watcher-us-west-2
@@ -2346,6 +2350,6 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator

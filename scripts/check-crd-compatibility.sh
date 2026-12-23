@@ -22,6 +22,24 @@
 
 set -euo pipefail
 
+usage() {
+    cat <<'EOF'
+Usage: check-crd-compatibility.sh [-h|--help]
+
+Validate StellarNode CRD schema backward compatibility against HEAD and check sample manifests.
+Reads no arguments or environment variables.
+EOF
+}
+
+for arg in "$@"; do
+    case "$arg" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+    esac
+done
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 CRD_FILE="$PROJECT_ROOT/config/crd/stellarnode-crd.yaml"

@@ -1,3 +1,4 @@
+# Runs scheduled load tests and enforces performance budgets; validates the budget evaluator on relevant PRs.
 name: Load Test & Performance Budgets
 
 # Scheduled load testing with absolute SLO enforcement (issue #1336).
@@ -34,8 +35,8 @@ on:
       - ".github/workflows/load-test.yml"
 
 concurrency:
-  group: load-test-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

@@ -1,3 +1,5 @@
+# StorageClass and PersistentVolume for Stellar local storage
+# Use when provisioning storage for Stellar validator or RPC nodes
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:

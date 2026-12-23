@@ -7,6 +7,7 @@ This audit addresses security vulnerabilities and dependency management issues i
 ## Current Security Posture
 
 ### ✅ Strengths
+
 - Comprehensive security monitoring via `cargo-deny` and `cargo-audit`
 - Well-documented advisory exceptions with justifications
 - License compliance enforcement
@@ -14,6 +15,7 @@ This audit addresses security vulnerabilities and dependency management issues i
 - Version pinning for critical security fixes (anyhow 1.0.103, bytes 1.11.1)
 
 ### ⚠️  Areas for Improvement
+
 - 23 security advisories currently ignored (though most are justified)
 - Some transitive dependencies cannot be upgraded due to ecosystem constraints
 - Major version upgrades needed for wasmtime (24.x → 36.x)
@@ -68,6 +70,7 @@ This audit addresses security vulnerabilities and dependency management issues i
 ## Hardening Recommendations
 
 ### 1. Automated Security Monitoring
+
 ```bash
 # Add to CI pipeline
 cargo deny check
@@ -75,11 +78,13 @@ cargo audit --deny warnings
 ```
 
 ### 2. Dependency Review Process
+
 - Require security review for new dependencies
 - Monthly audit of ignored advisories
 - Quarterly major version upgrade assessment
 
 ### 3. Build Hardening
+
 ```toml
 # Add to Cargo.toml profiles
 [profile.release]
@@ -90,6 +95,7 @@ lto = true            # Link-time optimization
 ```
 
 ### 4. Supply Chain Security
+
 - Pin exact versions in Cargo.lock
 - Use `cargo-vet` for dependency auditing
 - Implement SBOM generation
@@ -97,17 +103,20 @@ lto = true            # Link-time optimization
 ## Implementation Plan
 
 ### Phase 1: Immediate Actions (Week 1)
+
 - [ ] Update dependency scanning in CI
 - [ ] Review and update pinned security patches  
 - [ ] Document security review process
 - [ ] Add automated security scanning to pre-commit hooks
 
 ### Phase 2: Ecosystem Dependencies (Weeks 2-4)
+
 - [ ] Evaluate wasmtime 36.x upgrade path
 - [ ] Create tracking issues for upstream dependency updates
 - [ ] Implement workarounds for unmaintained dependencies where possible
 
 ### Phase 3: Long-term Hardening (Month 2)
+
 - [ ] Implement SBOM generation
 - [x] Set up automated dependency update PRs (Dependabot + `docs/security/dependency-updates.md`)
 - [ ] Create security baseline documentation
@@ -116,6 +125,7 @@ lto = true            # Link-time optimization
 ## Testing & Verification
 
 ### Security Test Suite
+
 ```bash
 # Current commands
 cargo deny check
@@ -128,6 +138,7 @@ cargo vet
 ```
 
 ### Pipeline Integration
+
 - Block PRs with new security advisories
 - Require security team approval for ignored advisories
 - Automated SBOM generation and publishing
@@ -135,11 +146,13 @@ cargo vet
 ## Compliance & Documentation
 
 ### License Compliance
+
 - ✅ Comprehensive allowlist in deny.toml
 - ✅ Explicit handling of copyleft licenses  
 - ✅ Unicode-DFS-2016 exception documented
 
 ### Security Documentation
+
 - Update README with security contact
 - Document security advisory triage process
 - Create SECURITY.md with vulnerability reporting
@@ -154,6 +167,6 @@ cargo vet
 | Supply chain | LOW | Comprehensive scanning in place |
 | License compliance | LOW | Well-controlled allowlist |
 
-**Overall Risk Level: LOW to MEDIUM**
+### Overall Risk Level: LOW to MEDIUM
 
 The project demonstrates strong security awareness with comprehensive monitoring. Most high-severity advisories are appropriately justified as not applicable to production usage patterns.

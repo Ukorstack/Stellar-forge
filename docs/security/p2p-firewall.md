@@ -82,6 +82,7 @@ allocations on the hot path):
 ### 1. Minimum-size check
 
 A valid Stellar overlay message is at minimum 8 bytes:
+
 - 4-byte big-endian **record-mark** (XDR framing length, RFC 1831 §10)
 - 4-byte big-endian **message-type discriminant**
 

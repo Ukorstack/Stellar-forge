@@ -172,7 +172,7 @@ teardown() {
   cp "${MUTATED}" "${BATS_TEST_TMPDIR}/backup"
 
   # Change image tag to trigger high-risk drift
-  sed -i 's|image: ghcr.io/stellar/stellar-k8s:.*|image: ghcr.io/stellar/stellar-k8s:v99.0.0|' "${MUTATED}"
+  sed -i 's|image: {{ include "stellar-operator.operatorImage" . }}|image: ghcr.io/stellar/stellar-k8s:v99.0.0|' "${MUTATED}"
 
   run bash "${DRIFT}" --profile default --check-high-risk
   [ "$status" -eq 1 ]
@@ -187,7 +187,7 @@ teardown() {
   cp "${MUTATED}" "${BATS_TEST_TMPDIR}/backup"
 
   # Change replica count
-  sed -i 's/replicaCount: 1/replicaCount: 5/' "${MUTATED}"
+  sed -i 's/replicas: {{ .Values.replicaCount }}/replicas: 5/' "${MUTATED}"
 
   run bash "${DRIFT}" --profile default --check-high-risk
   [ "$status" -eq 1 ]
@@ -201,8 +201,8 @@ teardown() {
   export MUTATED
   cp "${MUTATED}" "${BATS_TEST_TMPDIR}/backup"
 
-  # Add a non-high-risk comment
-  printf '\n# cosmetic change\n' >> "${MUTATED}"
+  # Change a rendered field that is not in the high-risk allowlist.
+  sed -i 's/serviceAccountName: {{ include "stellar-operator.serviceAccountName" . }}/serviceAccountName: stellar-operator-probe/' "${MUTATED}"
 
   run bash "${DRIFT}" --profile default --check-high-risk
   [ "$status" -eq 1 ]

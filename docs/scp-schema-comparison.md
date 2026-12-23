@@ -55,6 +55,7 @@ Benchmark: 10,000 messages on AWS m5.large
 ### Avro
 
 **Adding a field:**
+
 ```json
 {
   "name": "new_field",
@@ -64,47 +65,57 @@ Benchmark: 10,000 messages on AWS m5.large
 ```
 
 **Removing a field:**
+
 - Old readers can still read new data (field ignored)
 - New readers can read old data (uses default value)
 
 **Changing a field type:**
+
 - Limited support (e.g., int → long)
 - Requires schema registry for validation
 
 ### Protobuf
 
 **Adding a field:**
+
 ```protobuf
 optional string new_field = 15;
 ```
 
 **Removing a field:**
+
 - Mark as reserved to prevent reuse
 - Old readers ignore unknown fields
 - New readers use default values
 
 **Changing a field type:**
+
 - Not recommended
 - Use new field number instead
 
 ### JSON
 
 **Adding a field:**
+
 - Just add it (no schema validation)
 - Consumers must handle missing fields
 
 **Removing a field:**
+
 - Consumers must handle missing fields
 - No schema validation
 
 **Changing a field type:**
+
 - Breaking change
 - Requires consumer updates
 
 ## Use Case Recommendations
 
 ### Development/Debugging
+
 **Recommendation**: JSON
+
 - Human-readable
 - Easy to inspect with standard tools
 - No schema registry required
@@ -117,7 +128,9 @@ scpAnalytics:
 ```
 
 ### Production (Low Volume)
+
 **Recommendation**: Avro + Schema Registry
+
 - Good compression
 - Schema evolution support
 - Type safety
@@ -131,7 +144,9 @@ scpAnalytics:
 ```
 
 ### Production (High Volume)
+
 **Recommendation**: Protobuf + Snappy
+
 - Best performance
 - Best compression
 - Excellent language support
@@ -145,13 +160,17 @@ scpAnalytics:
 ```
 
 ### Multi-Language Consumers
+
 **Recommendation**: Protobuf
+
 - Code generation for 20+ languages
 - Strong typing in all languages
 - Consistent behavior across platforms
 
 ### Long-term Storage
+
 **Recommendation**: Avro + Schema Registry
+
 - Schema evolution for backward compatibility
 - Self-describing format
 - Parquet integration for analytics
@@ -161,6 +180,7 @@ scpAnalytics:
 ### When to Use
 
 **Use Schema Registry if:**
+
 - Using Avro format
 - Need schema evolution guarantees
 - Multiple teams consuming data
@@ -168,6 +188,7 @@ scpAnalytics:
 - Compliance requirements
 
 **Skip Schema Registry if:**
+
 - Using Protobuf (schemas in code)
 - Using JSON (no schema validation)
 - Single consumer
@@ -236,7 +257,7 @@ EOF
 
 ## Code Generation
 
-### Protobuf
+### Protobuf Code Generation
 
 ```bash
 # Install protoc compiler
@@ -256,7 +277,7 @@ protoc --go_out=consumers/go schemas/scp_message.proto
 protoc --java_out=consumers/java schemas/scp_message.proto
 ```
 
-### Avro
+### Avro Code Generation
 
 ```bash
 # Install avro-tools
@@ -314,16 +335,19 @@ avro-tools compile schema schemas/scp-message.avsc consumers/java
 ### Field Naming
 
 **Avro**: Use snake_case (JSON convention)
+
 ```json
 {"name": "node_id", "type": "string"}
 ```
 
 **Protobuf**: Use snake_case (converts to camelCase in some languages)
+
 ```protobuf
 string node_id = 1;
 ```
 
 **JSON**: Use camelCase (JavaScript convention)
+
 ```json
 {"nodeId": "GDTEST123"}
 ```
@@ -331,16 +355,19 @@ string node_id = 1;
 ### Nullable Fields
 
 **Avro**: Use union with null
+
 ```json
 {"name": "ledger_sequence", "type": ["null", "long"], "default": null}
 ```
 
 **Protobuf**: Use optional
+
 ```protobuf
 optional uint64 ledger_sequence = 13;
 ```
 
 **JSON**: Use null
+
 ```json
 {"ledgerSequence": null}
 ```
@@ -348,16 +375,19 @@ optional uint64 ledger_sequence = 13;
 ### Default Values
 
 **Avro**: Required for optional fields
+
 ```json
 {"name": "metadata", "type": {"type": "map", "values": "string"}, "default": {}}
 ```
 
 **Protobuf**: Implicit defaults (0, "", false, empty list)
+
 ```protobuf
 map<string, string> metadata = 14;  // defaults to {}
 ```
 
 **JSON**: No defaults (consumers must handle)
+
 ```json
 {"metadata": {}}  // must be explicit
 ```
@@ -367,11 +397,13 @@ map<string, string> metadata = 14;  // defaults to {}
 ### Schema Registry Issues
 
 **Problem**: Schema not found
+
 ```
 Error: Subject 'stellar-scp-messages-value' not found
 ```
 
 **Solution**: Register schema
+
 ```bash
 curl -X POST http://schema-registry:8081/subjects/stellar-scp-messages-value/versions \
   -H "Content-Type: application/vnd.schemaregistry.v1+json" \
@@ -381,11 +413,13 @@ curl -X POST http://schema-registry:8081/subjects/stellar-scp-messages-value/ver
 ### Deserialization Errors
 
 **Problem**: Cannot deserialize message
+
 ```
 Error: Failed to deserialize Avro message
 ```
 
 **Solution**: Check schema compatibility
+
 ```bash
 curl http://schema-registry:8081/subjects/stellar-scp-messages-value/versions/latest
 ```
@@ -393,11 +427,13 @@ curl http://schema-registry:8081/subjects/stellar-scp-messages-value/versions/la
 ### Performance Issues
 
 **Problem**: Slow serialization
+
 ```
 Serialization taking 100ms per message
 ```
 
 **Solution**: Switch to Protobuf or enable compression
+
 ```yaml
 scpAnalytics:
   kafka:

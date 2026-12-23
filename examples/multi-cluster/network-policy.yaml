@@ -1,3 +1,5 @@
+# Creates the multi-cluster-demo Kubernetes Namespace as a starting manifest for multi-cluster network policy examples.
+# Use this when bootstrapping the demo namespace before applying network isolation rules for multi-cluster workloads.
 apiVersion: v1
 kind: Namespace
 metadata:

@@ -48,6 +48,7 @@ stellar-system/upgrade-backup-<YYYYMMDD-HHMMSS>
 ```
 
 The ConfigMap contains:
+
 - Timestamp of the backup
 - Current operator image tag
 - Full `spec` of every `StellarNode` resource
@@ -182,15 +183,19 @@ kubectl get events -n stellar-system --field-selector reason=UpgradeRollbackFail
 If the rollback itself fails (e.g., the previous image is no longer available), the orchestrator emits a `UpgradeRollbackFailed` event. In this case:
 
 1. Check the operator logs:
+
    ```bash
    kubectl logs -n stellar-system deploy/stellar-operator | grep "rollback"
    ```
+
 2. Manually restore the previous image:
+
    ```bash
    kubectl set image deployment/stellar-operator \
      stellar-operator=<previous-image> \
      -n stellar-system
    ```
+
 3. If the previous image is unavailable, restore from the pre-upgrade backup ConfigMap.
 
 ---
@@ -260,15 +265,20 @@ kubectl annotate deployment stellar-operator \
 ### Nodes Not Becoming Ready After Upgrade
 
 1. Check node status:
+
    ```bash
    kubectl get stellarnodes -A
    kubectl describe stellarnode <name> -n stellar
    ```
+
 2. Check operator logs for reconciliation errors:
+
    ```bash
    kubectl logs -n stellar-system deploy/stellar-operator | grep -E "ERROR|WARN"
    ```
+
 3. If a node is stuck in `Pending`, check for resource constraints:
+
    ```bash
    kubectl describe pod -n stellar -l app=stellar-validator
    ```

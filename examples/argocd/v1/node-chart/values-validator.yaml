@@ -1,3 +1,5 @@
+# Creates a Helm values configuration for a Stellar validator node
+# Use when deploying a validator via ArgoCD with testnet settings
 nodeType: Validator
 network: testnet
 version: v21.0.0

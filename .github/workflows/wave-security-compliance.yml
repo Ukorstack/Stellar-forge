@@ -1,4 +1,10 @@
+# Runs security, compliance, CRD performance, and API contract checks.
+# Validates repository dependencies, secrets, licenses, API contracts, and CRD performance.
+
 name: "Wave: Security, Compliance, CRD Performance & API Contract"
+
+permissions:
+  contents: read
 
 # Unified CI pipeline for Issues #1285, #1286, #1287, #1288.
 # Runs on every PR that touches Rust source, scripts, CI configs, or specs.
@@ -10,8 +16,8 @@ on:
     branches: [main]
 
 concurrency:
-  group: wave-security-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always

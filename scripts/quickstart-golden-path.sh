@@ -20,6 +20,24 @@
 #   ./scripts/quickstart-golden-path.sh
 set -euo pipefail
 
+usage() {
+  cat <<'EOF'
+Usage: scripts/quickstart-golden-path.sh [-h|--help]
+Validates the documented quickstart path offline: checks entry points, runs bash -n on quickstart scripts,
+validates YAML under config/crd and config/samples (if PyYAML is available), and checks README.md.
+Takes no arguments or environment variables. Options: -h, --help  Show this help and exit.
+EOF
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+  esac
+done
+
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FAILURES=0
 

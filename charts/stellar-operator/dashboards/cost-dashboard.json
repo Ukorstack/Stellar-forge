@@ -233,6 +233,7 @@
   "timepicker": {},
   "timezone": "",
   "title": "Stellar Cost Optimization Dashboard",
+  "description": "Tracks monthly Stellar costs, potential and spot instance savings, active cost anomalies, spending by namespace, 30-day cost trends and forecasts, resource utilization, and right-sizing recommendations.",
   "uid": "stellar-cost-optimization",
   "version": 1
 }

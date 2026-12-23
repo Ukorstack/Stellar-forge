@@ -1,6 +1,7 @@
 # Real-Time Validator Log Streamer Mockup
 
 ## Overview
+
 A fluid, color-coded, and filterable log inspection dashboard for stellar-core consensus events from the operator.
 
 ## Layout
@@ -37,6 +38,7 @@ A fluid, color-coded, and filterable log inspection dashboard for stellar-core c
 ## Features
 
 ### Pattern Highlighting (Default Rules)
+
 | Pattern                | Regex                      | Color/Highlight     |
 |------------------------|----------------------------|---------------------|
 | State Fell Behind      | `/State Fell Behind/`      | bg-red-500/20       |
@@ -47,17 +49,20 @@ A fluid, color-coded, and filterable log inspection dashboard for stellar-core c
 | Info messages          | `/info/i`                  | bg-blue-500/20      |
 
 ### Virtualized List
+
 - Renders thousands of log lines without browser lag
 - Fixed row height (28px) with overscan (6 rows above/below viewport)
 - Only visible + overscanned rows in DOM
 - Flat memory consumption over hours of streaming
 
 ### Search/Filter
+
 - Live search input highlighting matching lines
 - Toggle pattern rules on/off
 - Clear filter button
 
 ### Connection Status
+
 - Connected/Reconnecting/Offline indicators
 - Events per second metric
 - Total lines received
@@ -75,6 +80,7 @@ A fluid, color-coded, and filterable log inspection dashboard for stellar-core c
 5. Memory usage remains stable over time (virtualized rendering)
 
 ## Performance Requirements
+
 - **Memory**: Flat consumption regardless of stream duration
 - **Rendering**: 60fps even with 1000+ log lines/sec
 - **Scrubbing**: Instant timeline navigation (no reload)

@@ -17,12 +17,14 @@ This wave implements three major improvements to Stellar-K8s:
 ### 1. Workflow & File Consolidation ✅
 
 #### Removed Redundant Workflows
+
 - **`.github/workflows/security-scan.yml`** - Duplicate Trivy scanning
 - **`.github/workflows/link-check.yml`** - Duplicate link checking (lychee already in ci.yml)
 
 **Impact**: ~15-20% reduction in CI run time per push to main
 
 #### Removed Dead Code Stubs
+
 - **`src/commands/backup.rs`**: Removed arweave, IPFS, Filecoin backend stubs
   - Now returns clear error for unsupported backends
   - Supports: file, s3
@@ -45,6 +47,7 @@ pub async fn reconcile_tenant(tenant_spec: &TenantSpec, client: &Client) -> Resu
 ```
 
 Features:
+
 - **Namespace Creation**: Creates isolated namespaces with tenant labels
   - Label: `tenant.stellar.org/id=<tenant_id>`
   - Annotation: `app.kubernetes.io/managed-by=stellar-operator`
@@ -54,6 +57,7 @@ Features:
   - Memory limits (configurable)
   - Pod count (default: 1000)
   - Storage (default: 100Gi)
+
   ```yaml
   kind: ResourceQuota
   metadata:
@@ -71,6 +75,7 @@ Features:
 - **Network Policy Isolation**:
   - Ingress: Allow only from same tenant namespace
   - Egress: Default deny (can be configured for external APIs)
+
   ```yaml
   kind: NetworkPolicy
   metadata:
@@ -94,6 +99,7 @@ Features:
   - Respects `cleanup_on_delete` flag
 
 #### Integration Points
+
 - Added to `src/controller/mod.rs` as `pub mod tenant_reconciler`
 - Can be integrated into main reconciliation loop
 - Test file (`tests/tenant_isolation_test.rs`) validates isolation policies
@@ -113,6 +119,7 @@ conventional-commit-check "fix(auth): prevent race condition"
 ```
 
 Supported commit types:
+
 - `feat` - New feature
 - `fix` - Bug fix
 - `docs` - Documentation
@@ -134,6 +141,7 @@ changelog-gen --output CHANGELOG.md --since v0.1.0 --until v0.2.0
 ```
 
 Output format:
+
 ```markdown
 # Changelog
 
@@ -157,6 +165,7 @@ Output format:
 #### CI Workflow: `.github/workflows/conventional-commits.yml`
 
 **On PR**: Validates all commit messages follow format
+
 ```yaml
 - Checks each commit subject line
 - Returns error if format invalid
@@ -164,6 +173,7 @@ Output format:
 ```
 
 **On Release Tag**: Generates and commits CHANGELOG.md
+
 ```yaml
 - Extracts commits since previous release
 - Organizes by commit type
@@ -190,6 +200,7 @@ backup-verify --deep /path/to/backup.tar.gz
 ```
 
 Features:
+
 - SHA256 checksum validation
 - Archive structure verification
 - File count validation
@@ -199,6 +210,7 @@ Features:
 #### Backup Verification Integration
 
 Updated `src/commands/backup.rs`:
+
 - Added `verify_backup_integrity()` function
 - Integrated with `backup` command `--verify` flag
 - Validates checksum and archive contents
@@ -211,6 +223,7 @@ Automated disaster recovery drills:
 **Schedule**: Weekly (Sunday 02:00 UTC)
 
 **Steps**:
+
 1. **Validate Retention**: Check backup age vs RPO target
 2. **Restore Test**: Extract backup to test Kind cluster
 3. **State Validation**: Verify Stellar Core sync in restored environment
@@ -218,12 +231,14 @@ Automated disaster recovery drills:
 5. **Report Generation**: Create DR report with metrics
 
 **Metrics Collected**:
+
 - `backup-age-hours`: Time since last backup
 - `backup-size-gb`: Backup storage consumed
 - `rto-minutes`: Recovery Time Objective (measured ~15 min)
 - `restore-status`: Pass/fail validation
 
 **Outputs**:
+
 - DR report artifact (uploaded for 30 days)
 - Alerts on failure
 - Prometheus metrics export
@@ -231,6 +246,7 @@ Automated disaster recovery drills:
 ## Acceptance Criteria Met ✅
 
 ### Cleanup Wave
+
 - ✅ Removed 2 redundant workflow files (security-scan.yml, link-check.yml)
 - ✅ Removed unimplemented backend stubs (arweave, IPFS, Filecoin)
 - ✅ Replaced `todo!()` in kubectl_plugin with structured error
@@ -238,6 +254,7 @@ Automated disaster recovery drills:
 - ✅ CI/CD tests remain green after cleanup
 
 ### Tenant Isolation
+
 - ✅ Implemented namespace-per-tenant with labels
 - ✅ Resource quota enforcement (CPU, memory, pod count, storage)
 - ✅ Network policies for isolation (ingress/egress rules)
@@ -246,6 +263,7 @@ Automated disaster recovery drills:
 - ✅ Integration tests validate isolation (tests/tenant_isolation_test.rs)
 
 ### Disaster Recovery
+
 - ✅ Conventional commit validation in CI (.github/workflows/conventional-commits.yml)
 - ✅ Changelog generation grouped by type (feat, fix, perf, docs, etc.)
 - ✅ Changelog integrated into release workflow (auto-generated on tag)
@@ -258,18 +276,22 @@ Automated disaster recovery drills:
 ## Files Created
 
 ### Binaries
+
 - `src/bin/conventional-commit-check.rs` - Commit format validator
 - `src/bin/changelog-gen.rs` - Changelog generator
 - `src/bin/backup-verify.rs` - Backup integrity checker
 
 ### Modules
+
 - `src/controller/tenant_reconciler.rs` - Tenant lifecycle management
 
 ### CI/CD Workflows
+
 - `.github/workflows/conventional-commits.yml` - Conventional commits validation & changelog
 - `.github/workflows/dr-drill.yml` - Automated DR testing
 
 ### Documentation
+
 - `CLEANUP_WAVE.md` - This file
 
 ## Files Modified
@@ -296,17 +318,20 @@ Automated disaster recovery drills:
 ## Testing & Verification
 
 ### Build Status
+
 ```bash
 cargo build --release
 # Should compile without errors
 ```
 
 ### Test Coverage
+
 - `tests/tenant_isolation_test.rs`: Validates ResourceQuota and NetworkPolicy generation
 - `src/bin/conventional-commit-check.rs`: Unit tests for validation logic
 - `src/bin/changelog-gen.rs`: Unit tests for commit parsing
 
 ### Manual Verification Checklist
+
 - [ ] Run `cargo build --release` successfully
 - [ ] Run `cargo test` - all tests pass
 - [ ] Verify CI passes on PR
@@ -317,12 +342,14 @@ cargo build --release
 ## Future Work
 
 ### Tenant Reconciliation
+
 - [ ] Complete RBAC role/rolebinding setup
 - [ ] Add tenant admission webhook for label propagation
 - [ ] Implement quota violation monitoring and alerting
 - [ ] Add tenant observability metrics (CPU/memory usage vs quota)
 
-### Disaster Recovery
+### Disaster Recovery Roadmap
+
 - [ ] Complete S3 backend implementation
 - [ ] Add encryption/signing for backups
 - [ ] Implement cross-cluster failover automation
@@ -330,6 +357,7 @@ cargo build --release
 - [ ] Implement backup retention policy enforcement
 
 ### Observability
+
 - [ ] Export Prometheus metrics for:
   - `stellar_backup_age_seconds`
   - `stellar_backup_restore_time_ms`
@@ -340,12 +368,14 @@ cargo build --release
 ## Deployment Notes
 
 ### Before Merging
+
 1. Ensure all CI checks pass
 2. Update tenant onboarding documentation
 3. Add entry to release notes
 4. Tag with semantic version
 
 ### After Merging
+
 1. Monitor CI/CD for any regressions
 2. Verify cleanup wave tasks (redundant workflows removed, dead code gone)
 3. Test tenant isolation with real tenants in staging
@@ -354,6 +384,7 @@ cargo build --release
 ## Questions & Support
 
 For issues with:
+
 - **Tenant isolation**: See `src/controller/tenant_reconciler.rs`
 - **Conventional commits**: See `.github/workflows/conventional-commits.yml`
 - **Backup verification**: See `src/bin/backup-verify.rs`

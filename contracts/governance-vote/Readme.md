@@ -161,4 +161,3 @@ contracts/
 - Proposal execution is permissionless after the required timelock.
 - Expired and rejected proposals cannot be executed.
 - The contract emits events for proposal creation, voting, finalization, execution, and expiration.
-

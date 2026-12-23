@@ -84,15 +84,18 @@ kubectl get policyreport -A
 **Purpose**: Prevent using the `latest` tag for container images, ensuring deterministic deployments.
 
 **Validation Rule**:
+
 - StellarNode `spec.version` must not be `latest`
 
 **Example - Valid**:
+
 ```yaml
 spec:
   version: "v21.0.0"
 ```
 
 **Example - Invalid**:
+
 ```yaml
 spec:
   version: "latest"  # ❌ Rejected
@@ -103,11 +106,13 @@ spec:
 **Purpose**: Enforce organizational labels for cost tracking, ownership, and environment management.
 
 **Required Labels**:
+
 - `cost-center`: Cost allocation identifier
 - `owner`: Team or person responsible
 - `environment`: Deployment environment (dev, staging, prod)
 
 **Example - Valid**:
+
 ```yaml
 metadata:
   labels:
@@ -117,6 +122,7 @@ metadata:
 ```
 
 **Example - Invalid**:
+
 ```yaml
 metadata:
   labels:
@@ -129,9 +135,11 @@ metadata:
 **Purpose**: Ensure Validator nodes use persistent storage, not ephemeral emptyDir.
 
 **Validation Rule**:
+
 - Validator nodes must have `spec.storage.storageClass` defined
 
 **Example - Valid**:
+
 ```yaml
 spec:
   nodeType: Validator
@@ -141,6 +149,7 @@ spec:
 ```
 
 **Example - Invalid**:
+
 ```yaml
 spec:
   nodeType: Validator
@@ -153,10 +162,12 @@ spec:
 **Purpose**: Ensure all nodes specify CPU and memory limits for predictable resource management.
 
 **Validation Rule**:
+
 - `spec.resources.limits.cpu` must be defined
 - `spec.resources.limits.memory` must be defined
 
 **Example - Valid**:
+
 ```yaml
 spec:
   resources:
@@ -170,10 +181,12 @@ spec:
 **Purpose**: Ensure all nodes specify CPU and memory requests for proper Kubernetes scheduling.
 
 **Validation Rule**:
+
 - `spec.resources.requests.cpu` must be defined
 - `spec.resources.requests.memory` must be defined
 
 **Example - Valid**:
+
 ```yaml
 spec:
   resources:
@@ -187,9 +200,11 @@ spec:
 **Purpose**: Ensure the target Stellar network is explicitly specified.
 
 **Validation Rule**:
+
 - `spec.network` must be one of: `Mainnet`, `Testnet`, `Futurenet`, or `Custom`
 
 **Example - Valid**:
+
 ```yaml
 spec:
   network: testnet
@@ -200,9 +215,11 @@ spec:
 **Purpose**: Ensure a valid node type is specified.
 
 **Validation Rule**:
+
 - `spec.nodeType` must be one of: `Validator`, `Horizon`, `SorobanRpc`
 
 **Example - Valid**:
+
 ```yaml
 spec:
   nodeType: Validator
@@ -213,9 +230,11 @@ spec:
 **Purpose**: Ensure an explicit version is specified (not `latest`).
 
 **Validation Rule**:
+
 - `spec.version` must be defined and not empty
 
 **Example - Valid**:
+
 ```yaml
 spec:
   version: "v21.0.0"
@@ -226,9 +245,11 @@ spec:
 **Purpose**: Encourage high availability by requiring explicit replica count specification.
 
 **Validation Rule**:
+
 - `spec.replicas` should be defined
 
 **Example - Valid**:
+
 ```yaml
 spec:
   replicas: 3
@@ -239,6 +260,7 @@ spec:
 **Purpose**: Prevent privileged containers for security reasons.
 
 **Validation Rule**:
+
 - Pod `spec.containers[].securityContext.privileged` must be `false`
 
 ### 11. Require Security Context (`require-security-context`)
@@ -246,6 +268,7 @@ spec:
 **Purpose**: Ensure pods run as non-root for security.
 
 **Validation Rule**:
+
 - Pod `spec.securityContext.runAsNonRoot` must be `true`
 
 ### 12. Require Pod Disruption Budget (`require-pod-disruption-budget`)
@@ -253,9 +276,11 @@ spec:
 **Purpose**: Ensure high availability by requiring PDB configuration.
 
 **Validation Rule**:
+
 - `spec.minAvailable` or `spec.maxUnavailable` must be defined
 
 **Example - Valid**:
+
 ```yaml
 spec:
   minAvailable: 1
@@ -266,9 +291,11 @@ spec:
 **Purpose**: Ensure explicit data retention policy for persistent volumes.
 
 **Validation Rule**:
+
 - `spec.storage.retentionPolicy` must be one of: `Retain`, `Delete`, `Recycle`
 
 **Example - Valid**:
+
 ```yaml
 spec:
   storage:
@@ -289,6 +316,7 @@ spec:
 ```
 
 **View violations**:
+
 ```bash
 kubectl get policyreport -A
 kubectl describe policyreport <name> -n <namespace>
@@ -341,6 +369,7 @@ spec:
 ```
 
 Apply it:
+
 ```bash
 kubectl apply -f policy/custom-policies.yaml
 ```
@@ -371,16 +400,19 @@ spec:
 ### Policy Not Triggering
 
 1. **Verify policy is installed**:
+
    ```bash
    kubectl get clusterpolicies <policy-name>
    ```
 
 2. **Check policy status**:
+
    ```bash
    kubectl describe clusterpolicy <policy-name>
    ```
 
 3. **View policy violations**:
+
    ```bash
    kubectl get policyreport -A
    ```
@@ -390,12 +422,14 @@ spec:
 If a resource is rejected:
 
 1. **Check the error message**:
+
    ```bash
    kubectl apply -f my-node.yaml
    # Error: policy <name> validation error: <message>
    ```
 
 2. **Review the policy**:
+
    ```bash
    kubectl describe clusterpolicy <policy-name>
    ```
@@ -403,6 +437,7 @@ If a resource is rejected:
 3. **Fix the resource** to comply with the policy
 
 4. **Temporarily disable policy** (for testing):
+
    ```bash
    kubectl patch clusterpolicy <policy-name> -p '{"spec":{"validationFailureAction":"audit"}}'
    ```
@@ -412,11 +447,13 @@ If a resource is rejected:
 If policies are causing performance issues:
 
 1. **Check Kyverno logs**:
+
    ```bash
    kubectl logs -n kyverno -l app=kyverno -f
    ```
 
 2. **Disable unnecessary policies**:
+
    ```bash
    kubectl delete clusterpolicy <policy-name>
    ```

@@ -6,10 +6,12 @@ deployable configurations for HashiCorp Vault (via the Vault Agent Injector and 
 External Secrets Operator) and AWS Secrets Manager (via ESO with IRSA).
 
 > **Related docs**
+>
 > - [RBAC Hardening](rbac-hardening.md) — least-privilege operator RBAC
 > - [Network Policies](network-policies.md) — traffic isolation
 > - [credentials-and-secrets.md](credentials-and-secrets.md) — quick-reference index
 > - [key-sharding.md](key-sharding.md) — Shamir splitting for air-gapped ceremonies
+>
 
 ---
 
@@ -281,7 +283,7 @@ vault write auth/kubernetes/role/stellar-mainnet-validator \
   ttl=1h
 ```
 
-### ExternalSecret — validator seed
+### ExternalSecret — validator seed (Vault)
 
 ```yaml
 apiVersion: external-secrets.io/v1beta1
@@ -633,7 +635,7 @@ rules:
   - level: Metadata
 ```
 
-### Vault audit log verification
+### Vault audit log verification (compliance)
 
 ```bash
 # Enable file audit device (use syslog or socket in production)

@@ -25,8 +25,8 @@ spec:
 
 - **enabled**: Enables the background optimization worker.
 - **mode**:
-    - `Manual`: Analyzes performance and emits Kubernetes Events with recommendations. Updates are NOT applied automatically.
-    - `Auto`: Automatically patches the `StellarNode` CRD with the optimized quorum set.
+  - `Manual`: Analyzes performance and emits Kubernetes Events with recommendations. Updates are NOT applied automatically.
+  - `Auto`: Automatically patches the `StellarNode` CRD with the optimized quorum set.
 - **intervalSecs**: How often to run the optimization analysis (default: 1 hour).
 - **rttThresholdMs**: Round-trip time threshold in milliseconds. Peers exceeding this value are considered "slow" and may be replaced.
 
@@ -34,24 +34,28 @@ spec:
 
 The optimizer collects several key metrics for all peers in the quorum set and the broader network:
 
-1.  **RTT (Round-Trip Time)**: Measured via the Stellar Core HTTP API (`/scp` and `/info` endpoints).
-2.  **Availability/Uptime**: Tracked by sampling peer connectivity state from all managed validators.
-3.  **Fragility Score**: A weighted calculation considering critical nodes, quorum overlap, and latency variance.
+1. **RTT (Round-Trip Time)**: Measured via the Stellar Core HTTP API (`/scp` and `/info` endpoints).
+2. **Availability/Uptime**: Tracked by sampling peer connectivity state from all managed validators.
+3. **Fragility Score**: A weighted calculation considering critical nodes, quorum overlap, and latency variance.
 
 ## Impact on SCP Convergence
 
 Dynamic quorum optimization has a significant positive impact on SCP convergence times and network stability:
 
 ### 1. Reduced Latency
+
 By replacing slow peers (high RTT) with faster ones, the time required to receive enough SCP messages to reach the next consensus phase is reduced. In testing, replacing peers with >500ms RTT improved ledger close times by 15-20% in high-latency network conditions.
 
 ### 2. Improved Resilience
+
 The optimizer prioritizes peers with high availability. This reduces the risk of a "stuck" ledger where a validator cannot reach consensus because too many of its quorum peers are offline.
 
 ### 3. Automatic Fragility Management
+
 The optimization engine ensures that any new quorum set maintains "Quorum Intersection" and a minimum "Overlap" baseline. This prevents optimizations that might improve speed at the cost of network safety.
 
 ### 4. Convergence Time Metrics
+
 | Metric | Static Quorum (Avg) | Optimized Quorum (Avg) | Improvement |
 |--------|---------------------|------------------------|-------------|
 | Ledger Close Time | 5.8s | 4.9s | ~15% |

@@ -16,7 +16,7 @@ workflow runs every Monday (and on manual dispatch). It executes
 The result is uploaded as the `dead-code-report` artifact. The job is
 informational and never fails the build.
 
-**Verification**
+### Report Verification
 
 ```bash
 SKIP_CARGO=1 ./scripts/dead-code-report.sh
@@ -36,7 +36,7 @@ backward-incompatible evolution:
 It runs in CI as the `crd-migration-lint` job of the quickstart validation
 workflow, on every pull request.
 
-**Verification**
+### Linter Verification
 
 ```bash
 python3 scripts/tests/test_crd_migration_lint.py
@@ -50,7 +50,7 @@ a rotation timestamp) and then polls the consuming deployment, failing if
 its available replicas ever drop below the pre-rotation baseline during
 the observation window.
 
-**Verification**
+### Rotation Verification
 
 ```bash
 # No cluster required:
@@ -79,7 +79,7 @@ that:
 - every manifest under `config/crd/` and `config/samples/` is valid YAML
 - the README still documents a quickstart section
 
-**Verification**
+### Quickstart Verification
 
 ```bash
 ./scripts/quickstart-golden-path.sh

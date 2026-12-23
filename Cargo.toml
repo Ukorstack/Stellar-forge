@@ -201,8 +201,6 @@ proptest = "1.5"
 wat = "1.246"
 # Ensure dev builds that pull k8s-openapi 0.22 have an explicit API version feature.
 k8s-openapi = { version = "0.22", default-features = false, features = ["v1_30"] }
-# Snapshot controller integration tests (issue #243)
-controller = { path = "controller" }
 
 
 [[bin]]
@@ -253,6 +251,10 @@ required-features = ["rest-api", "metrics"]
 [[bin]]
 name = "stellar-metrics-proxy"
 path = "src/bin/stellar-metrics-proxy.rs"
+
+[[bin]]
+name = "conventional-commit-check"
+path = "src/bin/conventional-commit-check.rs"
 
 
 

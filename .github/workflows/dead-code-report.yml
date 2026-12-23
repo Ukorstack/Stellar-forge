@@ -1,7 +1,7 @@
-name: Dead Code & Unused Config Report
+# Dead Code & Unused Config Report — periodic maintenance report (issue #1064).
+# Informational only: it uploads a Markdown report as an artifact and never fails the build.
 
-# Periodic maintenance report (issue #1064). Informational only: the job
-# uploads a Markdown report as an artifact and never fails the build.
+name: Dead Code & Unused Config Report
 
 on:
   schedule:

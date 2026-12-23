@@ -29,6 +29,24 @@
 
 set -euo pipefail
 
+usage() {
+  cat <<'EOF'
+Usage: scripts/golden-path-pipeline-check.sh [-h|--help]
+Validates the clean-checkout golden-path pipeline: required entry points, cargo fmt, issue template lint,
+API docs drift, Helm chart lint (if helm is installed), release-gate, and quickstart manifest checks.
+Takes no arguments or environment variables. Options: -h, --help  Show this help and exit.
+EOF
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+  esac
+done
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${REPO_ROOT}"

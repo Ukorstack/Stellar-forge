@@ -8,6 +8,7 @@ volumes, and — only as a final failsafe — restoring the operator host's `etc
 from a snapshot.
 
 **Prerequisites:**
+
 - `kubectl` cluster-admin access and `argocd` CLI access to the affected
   environment (see [gitops-argocd.md](gitops-argocd.md)).
 - Write access to the GitOps configuration repository

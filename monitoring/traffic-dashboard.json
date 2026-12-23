@@ -1,5 +1,6 @@
 {
   "title": "Traffic Shaping Dashboard",
+  "description": "Displays traffic shaping metrics including effective RPS, system load, allowed versus dropped requests, and open circuit breakers.",
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,

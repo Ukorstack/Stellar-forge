@@ -20,6 +20,7 @@ Traditional approaches to admission webhooks have limitations:
 3. **OPA/Rego**: While flexible, requires learning a new policy language and doesn't provide the full power of a general-purpose language
 
 We needed a solution that provides:
+
 - **Flexibility**: Easy to add, update, or remove validation rules without operator downtime
 - **Security**: Validation code runs in a sandboxed environment with resource limits
 - **Performance**: Fast execution with minimal overhead
@@ -168,11 +169,13 @@ Plugins can be loaded via:
 ### 1. Native Webhook (Compiled into Operator)
 
 **Pros**:
+
 - Simplest implementation
 - Best performance (no sandboxing overhead)
 - Easy to debug
 
 **Cons**:
+
 - Requires operator recompilation for rule changes
 - Requires operator redeployment and downtime
 - No isolation between validation logic and operator
@@ -183,11 +186,13 @@ Plugins can be loaded via:
 ### 2. External Webhook Service
 
 **Pros**:
+
 - Complete isolation from operator
 - Can use any language/framework
 - Independent scaling
 
 **Cons**:
+
 - Requires deploying and maintaining separate services
 - Network latency for webhook calls
 - Additional operational complexity
@@ -199,11 +204,13 @@ Plugins can be loaded via:
 ### 3. Open Policy Agent (OPA) with Rego
 
 **Pros**:
+
 - Industry-standard policy engine
 - Declarative policy language
 - Good tooling and ecosystem
 
 **Cons**:
+
 - Requires learning Rego (domain-specific language)
 - Limited to policy evaluation (no complex logic)
 - Harder to integrate with external systems
@@ -214,11 +221,13 @@ Plugins can be loaded via:
 ### 4. Lua Scripting
 
 **Pros**:
+
 - Lightweight and fast
 - Easy to embed
 - Simple scripting language
 
 **Cons**:
+
 - Less secure than Wasm (no strong sandboxing)
 - Limited type safety
 - Smaller ecosystem than Wasm
@@ -229,11 +238,13 @@ Plugins can be loaded via:
 ### 5. gRPC Plugin System
 
 **Pros**:
+
 - Language-agnostic
 - Well-defined interface
 - Good performance
 
 **Cons**:
+
 - Requires separate plugin processes
 - More complex deployment
 - Higher resource usage
@@ -298,6 +309,7 @@ wasm-opt -Oz -o plugin.wasm target/wasm32-wasi/release/plugin.wasm
 This ADR documents the design decision made during the initial implementation of the admission webhook feature. The Wasm-based approach provides the best balance of flexibility, security, and performance for our use case.
 
 Future enhancements may include:
+
 - Plugin versioning and rollback
 - Plugin dependency management
 - Hot-reloading of plugins

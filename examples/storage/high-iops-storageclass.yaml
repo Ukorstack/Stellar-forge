@@ -1,3 +1,6 @@
+# Creates two Kubernetes StorageClass resources: stellar-high-iops (AWS EBS CSI io2 with 50 IOPS/GB
+# and volume expansion) and stellar-local-nvme (no-provisioner local storage for bare-metal or NVMe instances).
+# Use this when setting up high-throughput, low-latency storage backends for StellarNode persistent volumes.
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:

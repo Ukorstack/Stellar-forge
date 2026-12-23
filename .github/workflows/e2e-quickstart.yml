@@ -1,5 +1,3 @@
-name: E2E Quickstart Verification
-
 # Verifies that the README Quick Start commands work end-to-end by running
 # scripts/quickstart-verify.sh in a real kind cluster.
 #
@@ -10,6 +8,8 @@ name: E2E Quickstart Verification
 #   - On PRs that touch the same paths (as a required check)
 #   - Weekly on Sundays to catch environmental drift
 #   - Manually via workflow_dispatch
+
+name: E2E Quickstart Verification
 
 on:
   push:

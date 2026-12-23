@@ -10,11 +10,13 @@
 ## Pre-Release Checklist
 
 ### 1. Version Bump
+
 - [ ] `Cargo.toml` `version` field updated to the new semver
 - [ ] `charts/stellar-operator/Chart.yaml` `version` and `appVersion` updated
 - [ ] `CHANGELOG.md` has an entry for this version
 
 ### 2. CI Green
+
 - [ ] All CI jobs pass on the release commit (`main` branch)
 - [ ] `cargo audit` shows no unignored CRITICAL/HIGH advisories
 - [ ] `cargo deny check` passes (licenses + bans)
@@ -22,21 +24,25 @@
 - [ ] Helm unit tests pass (`helm unittest charts/stellar-operator --strict`)
 
 ### 3. Docker Image
+
 - [ ] Multi-arch image builds successfully (`linux/amd64`, `linux/arm64`)
 - [ ] Trivy scan shows no new CRITICAL vulnerabilities
 - [ ] Image tag matches the release version
 
 ### 4. Helm Chart
+
 - [ ] Chart version bumped to match release version
 - [ ] `helm template` renders without errors
 - [ ] Values schema (`values.schema.json`) is up to date
 
 ### 5. Documentation
+
 - [ ] `docs/api-reference.md` regenerated (`make generate-api-docs`)
 - [ ] README Quick Start commands tested against the new version
 - [ ] `CHANGELOG.md` reviewed for accuracy
 
 ### 6. Tag & Release
+
 - [ ] Git tag is `v<semver>` (e.g. `v1.2.0`)
 - [ ] Tag is pushed to `origin/main` (not a feature branch)
 - [ ] GitHub Release draft created with changelog body
@@ -44,6 +50,7 @@
 - [ ] Helm chart `.tgz` attached to the release
 
 ### 7. Post-Release
+
 - [ ] Helm repository index updated
 - [ ] Docker Hub / GHCR `latest` tag points to new release
 - [ ] GitHub Release published (un-drafted)

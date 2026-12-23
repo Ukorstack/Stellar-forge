@@ -1,8 +1,7 @@
-name: Quickstart Golden Path Validation
+# Validates the quickstart golden path and CRD compatibility, with a
+# secret-rotation integration smoke check.
 
-# Golden-path quickstart validation pipeline (issue #1067) with a
-# CRD backward-compatibility gate (issue #1065) and a smoke test of the
-# secret-rotation integration check (issue #1066).
+name: Quickstart Golden Path Validation
 
 on:
   pull_request:
@@ -13,6 +12,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   golden-path:

@@ -1,5 +1,14 @@
 # Yield Stablecoin
 
+## Quickstart
+
+```bash
+cd contracts/yield-stablecoin
+rustup target add wasm32v1-none
+cargo build --target wasm32v1-none --release
+cargo test
+```
+
 `yield-stablecoin` is a SEP-41–compatible fungible token for Stellar Soroban
 that layers two capabilities on top of the standard token interface:
 programmable compliance and proportional yield distribution. Every mint,

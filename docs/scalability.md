@@ -1,6 +1,5 @@
 # Scalability Benchmarking Report
 
-
 > **Note:** Runtime feature flags are limited to capabilities that still gate code paths (currently DR / cross-region). Dead flags were removed from the operator ConfigMap surface; see `src/controller/feature_flags.rs`.
 
 This document presents benchmarking results for the Stellar-K8s operator, evaluating how many `StellarNode` resources a single operator instance can reliably manage.
@@ -53,6 +52,7 @@ spec:
 ### Workload Profile
 
 Each `StellarNode` resource represents:
+
 - 1 StatefulSet (Validator) or 1 Deployment (Horizon/Soroban RPC)
 - 1 Service
 - 1 ConfigMap
@@ -73,6 +73,7 @@ Each `StellarNode` resource represents:
 | 500 | 75ms | 220ms | 450ms | 1200ms |
 
 **Notes:**
+
 - Latency measured from event receipt to reconciliation completion
 - Includes Kubernetes API calls for status updates
 - p99 < 500ms is the target for production workloads
@@ -89,6 +90,7 @@ Each `StellarNode` resource represents:
 | 500 | 450MB | 310MB | 520MB |
 
 **Notes:**
+
 - Memory scales roughly linearly with node count
 - Each StellarNode resource uses ~0.9MB of RSS memory
 - Garbage collection (Rust's ownership model) keeps memory predictable
@@ -105,6 +107,7 @@ Each `StellarNode` resource represents:
 | 500 | 15% | 30% | ~2500 events/min |
 
 **Notes:**
+
 - CPU spikes during reconciliation bursts
 - Steady-state CPU is low due to Rust's efficiency
 - Network I/O (health checks) is the primary CPU consumer
@@ -121,6 +124,7 @@ Each `StellarNode` resource represents:
 | 500 | 7,500 | Very High |
 
 **Notes:**
+
 - Includes GET, PUT, PATCH for status updates
 - Watch events are efficient (single connection)
 - Consider API server capacity for large deployments
@@ -132,6 +136,7 @@ Each `StellarNode` resource represents:
 For clusters with > 200 StellarNodes, consider:
 
 1. **Namespace Sharding**: Deploy separate operator instances per namespace
+
    ```bash
    # Namespace A: 0-199 nodes
    stellar-operator run --watch-namespace stellar-ns-a
@@ -141,6 +146,7 @@ For clusters with > 200 StellarNodes, consider:
    ```
 
 2. **Label-Based Sharding**: Use label selectors (future enhancement)
+
    ```yaml
    spec:
      watchLabelSelector: "region=us-east"
@@ -237,6 +243,7 @@ resources:
 | GC pauses | None | 1-10ms | N/A |
 
 **Notes:**
+
 - Rust's ownership model eliminates garbage collection overhead
 - Zero-cost abstractions provide Go-like ergonomics with C-like performance
 - Binary size advantages enable faster container startup
@@ -246,6 +253,7 @@ resources:
 ### Production Deployments
 
 1. **0-100 StellarNodes**: Single operator instance is sufficient
+
    ```yaml
    resources:
      requests:
@@ -254,6 +262,7 @@ resources:
    ```
 
 2. **100-200 StellarNodes**: Single instance with increased resources
+
    ```yaml
    resources:
      requests:
@@ -262,6 +271,7 @@ resources:
    ```
 
 3. **200+ StellarNodes**: Namespace sharding with multiple instances
+
    ```yaml
    # Instance 1
    stellar-operator run --watch-namespace stellar-prod-a

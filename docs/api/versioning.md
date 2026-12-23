@@ -7,7 +7,7 @@ This document defines the versioning strategy for the Stellar-K8s **operator RES
 
 ## Versioning strategy (decision)
 
-**Canonical scheme: URL path**
+### Canonical scheme: URL path
 
 ```text
 /api/v1/...

@@ -175,6 +175,6 @@ groups:
 
 - An HTTP error occurred while fetching the manifest. Check that the archive URL is reachable and the `.well-known/archive-manifest.json` path is publicly readable.
 
-**Verification is skipped ("No manifest present")**
+### Verification is skipped ("No manifest present")
 
 - The archive at that URL has no `archive-manifest.json`. This is expected for plain unencrypted archives. If the archive is encrypted, ensure the manifest was uploaded to the correct path.

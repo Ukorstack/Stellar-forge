@@ -1,9 +1,11 @@
 # ADR-0003: Use of kube-rs Finalizers
 
 ## Status
+
 Superseded by [ADR-001: Rust and kube-rs as the Operator Foundation](../adrs/001-rust-operator-architecture.md). Note: the finalizer name in this document (`stellar.k8s.io/finalizer`) does not match the implementation, which uses `stellarnode.stellar.org/finalizer`.
 
 ## Context
+
 In Kubernetes, when a Custom Resource (CR) is deleted, the deletion can happen immediately without giving the operator a chance to clean up associated resources. This can lead to:
 
 1. **Orphaned resources**: Deployments, Services, PVCs, etc. left behind after StellarNode deletion
@@ -20,6 +22,7 @@ The Kubernetes finalizer mechanism provides a way to prevent deletion until all 
 - Kubernetes then permanently deletes the resource
 
 ## Decision
+
 We chose to use the **kube-rs finalizer framework** for managing StellarNode lifecycle and cleanup.
 
 ### Implementation Approach
@@ -32,6 +35,7 @@ We chose to use the **kube-rs finalizer framework** for managing StellarNode lif
 ### Key Features
 
 #### Automatic Cleanup Chain
+
 ```rust
 finalizer(&api, STELLAR_NODE_FINALIZER, obj, |event| async {
     match event {
@@ -42,6 +46,7 @@ finalizer(&api, STELLAR_NODE_FINALIZER, obj, |event| async {
 ```
 
 #### Ordered Resource Deletion
+
 1. **Managed Database Resources** (CNPG clusters, poolers)
 2. **Monitoring Resources** (HPA, ServiceMonitor, Alerting)
 3. **Network Resources** (Ingress, NetworkPolicy, Services)
@@ -50,6 +55,7 @@ finalizer(&api, STELLAR_NODE_FINALIZER, obj, |event| async {
 6. **Storage** (PVCs - based on retention policy)
 
 #### Dry-Run Support
+
 - Finalizer cleanup operations respect the `--dry-run` flag
 - Cleanup operations use server-side dry-run when enabled
 - Proper logging of what would be deleted in dry-run mode
@@ -57,6 +63,7 @@ finalizer(&api, STELLAR_NODE_FINALIZER, obj, |event| async {
 ## Consequences
 
 ### Positive Consequences
+
 - **Complete cleanup**: No orphaned resources when StellarNodes are deleted
 - **Enterprise reliability**: Proper resource management for production environments
 - **Consistent state**: Cluster remains in a known, clean state after deletions
@@ -64,12 +71,14 @@ finalizer(&api, STELLAR_NODE_FINALIZER, obj, |event| async {
 - **Dry-run safety**: Cleanup operations can be tested safely
 
 ### Negative Consequences
+
 - **Deletion latency**: Resources remain visible during cleanup process
 - **Complexity**: Additional code for managing finalizer lifecycle
 - **Error scenarios**: Need to handle cleanup failures gracefully
 - **Resource blocking**: Failed cleanup can prevent resource deletion
 
 ### Mitigations
+
 - **Timeout handling**: Implement reasonable timeouts for cleanup operations
 - **Retry logic**: Automatic retry for transient cleanup failures
 - **Status updates**: Clear status indicators for cleanup progress
@@ -78,18 +87,22 @@ finalizer(&api, STELLAR_NODE_FINALIZER, obj, |event| async {
 ## Implementation Details
 
 ### Finalizer String
+
 ```rust
 const STELLAR_NODE_FINALIZER: &str = "stellar.k8s.io/finalizer";
 ```
 
 ### Cleanup Strategy
+
 The cleanup function follows dependency order:
+
 1. **External Dependencies**: Load balancers, external services
 2. **Application Resources**: Ingress, Services, workloads
 3. **Configuration**: ConfigMaps, Secrets
 4. **Storage**: PVCs (respecting retention policies)
 
 ### Error Handling
+
 - **Transient errors**: Automatic retry with exponential backoff
 - **Permanent errors**: Log and continue with remaining cleanup
 - **Timeout errors**: Force removal of finalizer after timeout
@@ -98,24 +111,30 @@ The cleanup function follows dependency order:
 ## Alternatives Considered
 
 ### Owner References
+
 **Pros**: Native Kubernetes mechanism, automatic cleanup
 **Cons**:
+
 - Limited to same namespace
 - Cannot handle cross-namespace resources
 - Less granular control over cleanup order
 - Cannot implement custom cleanup logic
 
 ### Custom Controller Logic
+
 **Pros**: Full control over cleanup process
 **Cons**:
+
 - Reinventing finalizer pattern
 - Race conditions with rapid deletions
 - More complex state management
 - No built-in retry mechanisms
 
 ### External Cleanup Jobs
+
 **Pros**: Separation of concerns
 **Cons**:
+
 - Additional deployment complexity
 - Synchronization challenges
 - Delayed cleanup response

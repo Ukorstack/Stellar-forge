@@ -1513,6 +1513,7 @@
   "timepicker": {},
   "timezone": "browser",
   "title": "Soroban RPC - Smart Contract Monitoring",
+  "description": "Monitors Soroban RPC health, ledger and transaction ingestion, smart contract invocations and resource use, plus database and runtime performance.",
   "uid": "soroban_rpc_monitoring",
   "version": 1,
   "weekStart": ""

@@ -1,5 +1,3 @@
-name: Dependency Auto-Merge
-
 # Issue #1418 — Automatically merge low-risk Dependabot PRs that pass all CI
 # checks, reducing maintenance toil while keeping human review for major bumps
 # and security-sensitive crates.
@@ -13,6 +11,8 @@ name: Dependency Auto-Merge
 # Security advisories opened by Dependabot are never auto-merged: GitHub marks
 # those PRs with the "security" label; this workflow skips them.
 
+name: Dependency Auto-Merge
+
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -21,10 +21,15 @@ permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   auto-merge-dependabot:
     name: Auto-merge Dependabot PR
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # Only act on Dependabot PRs.
     if: github.actor == 'dependabot[bot]'
     steps:

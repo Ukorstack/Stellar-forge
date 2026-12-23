@@ -1,3 +1,6 @@
+# Creates a ValidationPlugin resource (hello-world in stellar-operator-system) that runs
+# /plugins/hello-world.wasm on CREATE and UPDATE operations with fail-closed Deny policy and resource limits.
+# Use this when registering a compiled Wasm admission plugin to enforce custom validation rules on StellarNodes.
 apiVersion: stellar.stellar.org/v1alpha1
 kind: ValidationPlugin
 metadata:

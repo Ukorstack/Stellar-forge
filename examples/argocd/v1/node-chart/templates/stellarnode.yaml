@@ -1,3 +1,5 @@
+# Helm template creating a StellarNode custom resource for the selected node type.
+# Use it to deploy the configured Testnet Validator or Soroban RPC node.
 apiVersion: stellar.org/v1alpha1
 kind: StellarNode
 metadata:

@@ -1,7 +1,7 @@
-name: Performance & Benchmark Pipeline
-
 # Unified performance pipeline.
 # Runs benchmark suites in a matrix and publishes a single summary report.
+
+name: Performance & Benchmark Pipeline
 
 on:
   push:
@@ -30,6 +30,13 @@ on:
         description: Regression threshold %
         required: false
         default: "10"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
@@ -343,6 +350,7 @@ jobs:
     needs: [build, benchmark]
     if: always() && needs.build.result == 'success'
     permissions:
+      contents: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v7

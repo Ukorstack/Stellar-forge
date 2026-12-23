@@ -129,6 +129,7 @@ Use the [AWS Load Balancer Controller](https://kubernetes-sigs.github.io/aws-loa
 Lowest RPO (~seconds). Requires `pg_logical` extension.
 
 **On the primary database:**
+
 ```sql
 -- Create replication slot
 SELECT pg_create_logical_replication_slot('horizon_standby', 'pgoutput');
@@ -138,6 +139,7 @@ CREATE PUBLICATION horizon_pub FOR ALL TABLES;
 ```
 
 **On the standby database:**
+
 ```sql
 -- Create subscription
 CREATE SUBSCRIPTION horizon_sub
@@ -147,6 +149,7 @@ CREATE SUBSCRIPTION horizon_sub
 ```
 
 Monitor replication lag:
+
 ```sql
 SELECT slot_name, confirmed_flush_lsn, pg_current_wal_lsn(),
        (pg_current_wal_lsn() - confirmed_flush_lsn) AS lag_bytes
@@ -241,6 +244,7 @@ kubectl patch stellarnode horizon-primary -n stellar \
 ```
 
 To enable automatic failback:
+
 ```yaml
 crossCloudFailover:
   autoFailback: true
@@ -256,12 +260,14 @@ The operator emits the following Kubernetes Events:
 | `CrossCloudFailbackCompleted` | Normal | Traffic restored to primary cloud |
 
 Check failover status:
+
 ```bash
 kubectl get stellarnode horizon-primary -n stellar \
   -o jsonpath='{.status.crossCloudFailoverStatus}' | jq .
 ```
 
 Example output:
+
 ```json
 {
   "currentRole": "primary",
@@ -290,16 +296,19 @@ Example output:
 ### Runbook: Cloud Provider Outage
 
 **Detection** (automated, ~30s):
+
 - Operator health checks detect primary cloud failure
 - `failureThreshold` consecutive failures trigger evaluation
 
 **Failover** (automated, ~60s):
+
 1. Operator verifies secondary cloud health
 2. Operator verifies DB replication lag < 30s
 3. Operator updates GLB/DNS
 4. DNS TTL expires (60s), traffic shifts
 
 **Verification** (manual):
+
 ```bash
 # Check Horizon is responding on secondary cloud
 curl https://horizon-gcp.stellar.example.com/health
@@ -312,6 +321,7 @@ kubectl get events -n stellar --field-selector reason=CrossCloudFailoverActivate
 ```
 
 **Failback** (manual, after primary recovery):
+
 ```bash
 # 1. Verify primary cloud is fully recovered
 curl https://horizon-aws.stellar.example.com/health

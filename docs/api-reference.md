@@ -1,4 +1,5 @@
 # StellarNode API Reference
+
 > Auto-generated from the CRD OpenAPI schema. Do not edit manually.
 > Re-generate with: `make generate-api-docs`
 
@@ -36,7 +37,6 @@
 ## Spec Fields
 
 Fields marked *(required)* must be present in every `StellarNode` manifest.
-
 
 ### `spec.alerting`
 
@@ -141,6 +141,51 @@ Fields marked *(required)* must be present in every `StellarNode` manifest.
 |---|---|
 | **Path** | `spec.autoscaling.targetCpuUtilizationPercentage` |
 | **Type** | `integer` (int32) |
+| **Nullable** | `true` |
+
+### `spec.backupConfig`
+
+| | |
+|---|---|
+| **Path** | `spec.backupConfig` |
+| **Type** | `object` |
+| **Description** | Pre-upgrade backup configuration for Validator PVC snapshots. When set, the operator snapshots the PVC before applying a new version. |
+| **Nullable** | `true` |
+
+#### `spec.backupConfig.encryptionKeyRef`
+
+| | |
+|---|---|
+| **Path** | `spec.backupConfig.encryptionKeyRef` |
+| **Type** | `string` |
+| **Description** | Reference to a Cloud KMS key for encrypting the snapshot. |
+| **Nullable** | `true` |
+
+#### `spec.backupConfig.flushBeforeSnapshot`
+
+| | |
+|---|---|
+| **Path** | `spec.backupConfig.flushBeforeSnapshot` |
+| **Type** | `boolean` |
+| **Description** | If true, the operator will attempt to flush/lock the Stellar database briefly before creating the snapshot. |
+| **Default** | `False` |
+
+#### `spec.backupConfig.readyTimeoutSeconds`
+
+| | |
+|---|---|
+| **Path** | `spec.backupConfig.readyTimeoutSeconds` |
+| **Type** | `integer` (uint64) |
+| **Description** | Maximum time in seconds to wait for the snapshot to become ReadyToUse before failing the upgrade. |
+| **Default** | `300` |
+
+#### `spec.backupConfig.volumeSnapshotClassName`
+
+| | |
+|---|---|
+| **Path** | `spec.backupConfig.volumeSnapshotClassName` |
+| **Type** | `string` |
+| **Description** | VolumeSnapshotClass name. If unset, the default class for the PVC's driver is used. |
 | **Nullable** | `true` |
 
 ### `spec.crossCluster`
@@ -545,6 +590,15 @@ Fields marked *(required)* must be present in every `StellarNode` manifest.
 | **Description** | Bloat threshold percentage to trigger VACUUM FULL (default: 30) |
 | **Default** | `30` |
 
+#### `spec.dbMaintenanceConfig.enableLedgerPruning`
+
+| | |
+|---|---|
+| **Path** | `spec.dbMaintenanceConfig.enableLedgerPruning` |
+| **Type** | `boolean` |
+| **Description** | Prune old ledgers (history_ledgers and dependent history tables) during maintenance. Disabled by default because pruning is destructive. |
+| **Default** | `False` |
+
 #### `spec.dbMaintenanceConfig.enabled`
 
 | | |
@@ -554,6 +608,15 @@ Fields marked *(required)* must be present in every `StellarNode` manifest.
 | **Description** | Enable automated database maintenance |
 | **Default** | `True` |
 
+#### `spec.dbMaintenanceConfig.pruningRetentionDays`
+
+| | |
+|---|---|
+| **Path** | `spec.dbMaintenanceConfig.pruningRetentionDays` |
+| **Type** | `integer` (uint32) |
+| **Description** | Retention period for pruned ledgers in days (default: 30). Only used when enableLedgerPruning is true. |
+| **Default** | `30` |
+
 #### `spec.dbMaintenanceConfig.readPoolCoordination`
 
 | | |
@@ -562,6 +625,14 @@ Fields marked *(required)* must be present in every `StellarNode` manifest.
 | **Type** | `boolean` |
 | **Description** | Coordination with read-pool for zero-downtime |
 | **Default** | `True` |
+
+#### `spec.dbMaintenanceConfig.schedule`
+
+| | |
+|---|---|
+| **Path** | `spec.dbMaintenanceConfig.schedule` |
+| **Type** | `string` |
+| **Description** | Optional cron expression (6 fields with seconds, e.g., "0 0 2 * * *") that triggers compaction on a fixed schedule. When set, this takes precedence over windowStart/windowDuration. |
 
 #### `spec.dbMaintenanceConfig.windowDuration`
 
@@ -691,7 +762,7 @@ Fields marked *(required)* must be present in every `StellarNode` manifest.
 |---|---|
 | **Path** | `spec.drConfig.drillSchedule.schedule` |
 | **Type** | `string` |
-| **Description** | Cron expression for drill scheduling (e.g., "0 2 * * 0" for weekly Sunday 2 AM) |
+| **Description** | Cron expression for drill scheduling (e.g., `0 2 * * 0` for weekly Sunday 2 AM) |
 | **Required** | *(required)* |
 
 ##### `spec.drConfig.drillSchedule.timeoutSeconds`
@@ -1106,10 +1177,10 @@ Fields marked *(required)* must be present in every `StellarNode` manifest.
 |---|---|
 | **Path** | `spec.initContainers` |
 | **Type** | `array` of `object` |
-| **Description** | Optional init containers to run before the main Stellar container starts.
-These run to completion in order before the main container starts.
-Useful for tasks like fetching custom configuration, restoring state,
-or pre-populating volumes. |
+| **Description** | Optional init containers to run before the main Stellar container starts. |
+| | These run to completion in order before the main container starts. |
+| | Useful for tasks like fetching custom configuration, restoring state, |
+| | or pre-populating volumes. |
 | **Nullable** | `true` |
 
 ### `spec.loadBalancer`
@@ -2049,7 +2120,7 @@ or pre-populating volumes. |
 |---|---|
 | **Path** | `spec.snapshotSchedule.schedule` |
 | **Type** | `string` |
-| **Description** | Cron expression for scheduled snapshots (e.g. "0 2 * * *" for daily at 2 AM). If unset, snapshots are only taken when triggered via annotation `stellar.org/request-snapshot: "true"`. |
+| **Description** | Cron expression for scheduled snapshots (e.g. `0 2 * * *` for daily at 2 AM). If unset, snapshots are only taken when triggered via annotation `stellar.org/request-snapshot: "true"`. |
 | **Nullable** | `true` |
 
 #### `spec.snapshotSchedule.volumeSnapshotClassName`
@@ -2329,8 +2400,71 @@ or pre-populating volumes. |
 |---|---|
 | **Path** | `spec.strategy` |
 | **Type** | `object` |
-| **Description** | Rollout strategy for updates (RollingUpdate or Canary) |
+| **Description** | Rollout strategy for updates (RollingUpdate, Canary, or BlueGreen). Validators support RollingUpdate and BlueGreen; Canary is rejected. |
 | **Default** | `{'type': 'rollingUpdate'}` |
+
+#### `spec.strategy.blueGreen`
+
+| | |
+|---|---|
+| **Path** | `spec.strategy.blueGreen` |
+| **Type** | `object` |
+| **Description** | Blue/green settings for Validator (Stellar Core) rollouts. Ignored for Horizon/SorobanRpc (those use the Horizon migration path). |
+| **Nullable** | `true` |
+
+##### `spec.strategy.blueGreen.maxLedgerLag`
+
+| | |
+|---|---|
+| **Path** | `spec.strategy.blueGreen.maxLedgerLag` |
+| **Type** | `integer` (int64) |
+| **Description** | Maximum allowed ledger lag of green behind blue (or network reference). Matches the repository's read-replica freshness default of 5. |
+| **Default** | `5` |
+
+##### `spec.strategy.blueGreen.postCutoverSuccessThreshold`
+
+| | |
+|---|---|
+| **Path** | `spec.strategy.blueGreen.postCutoverSuccessThreshold` |
+| **Type** | `integer` (int32) |
+| **Description** | Consecutive successful post-cutover health evaluations before blue may be retired. |
+| **Default** | `3` |
+
+##### `spec.strategy.blueGreen.readyTimeoutSeconds`
+
+| | |
+|---|---|
+| **Path** | `spec.strategy.blueGreen.readyTimeoutSeconds` |
+| **Type** | `integer` (int32) |
+| **Description** | Maximum seconds to wait for green to become sync-eligible before failing closed. |
+| **Default** | `3600` |
+
+##### `spec.strategy.blueGreen.requireVolumeSnapshot`
+
+| | |
+|---|---|
+| **Path** | `spec.strategy.blueGreen.requireVolumeSnapshot` |
+| **Type** | `boolean` |
+| **Description** | When true (default), green PVC must be provisioned from a CSI VolumeSnapshot of blue. When false, green may start from an empty PVC and catch up from history archives. |
+| **Default** | `True` |
+
+##### `spec.strategy.blueGreen.rollbackWindowSeconds`
+
+| | |
+|---|---|
+| **Path** | `spec.strategy.blueGreen.rollbackWindowSeconds` |
+| **Type** | `integer` (int32) |
+| **Description** | Seconds to retain scaled-down blue after successful cutover for instant rollback. |
+| **Default** | `3600` |
+
+##### `spec.strategy.blueGreen.volumeSnapshotClassName`
+
+| | |
+|---|---|
+| **Path** | `spec.strategy.blueGreen.volumeSnapshotClassName` |
+| **Type** | `string` |
+| **Description** | Optional VolumeSnapshotClass for the cutover snapshot. If unset, the cluster default is used. |
+| **Nullable** | `true` |
 
 #### `spec.strategy.canary`
 
@@ -2365,7 +2499,7 @@ or pre-populating volumes. |
 | **Type** | `string` |
 | **Description** | Rollout strategy type |
 | **Required** | *(required)* |
-| **Enum** | `rollingUpdate`, `canary` |
+| **Enum** | `rollingUpdate`, `canary`, `blueGreen` |
 
 ### `spec.suspended`
 
@@ -2382,6 +2516,69 @@ or pre-populating volumes. |
 | **Path** | `spec.topologySpreadConstraints` |
 | **Type** | `array` of `object` |
 | **Required** | *(required)* |
+
+### `spec.upgradeSafety`
+
+| | |
+|---|---|
+| **Path** | `spec.upgradeSafety` |
+| **Type** | `object` |
+| **Description** | Snapshot-based upgrade safety. When enabled, the operator pauses the StatefulSet rollout, creates a CSI VolumeSnapshot of the data PVC, and resumes the image update only after ReadyToUse. |
+| **Nullable** | `true` |
+
+#### `spec.upgradeSafety.enabled`
+
+| | |
+|---|---|
+| **Path** | `spec.upgradeSafety.enabled` |
+| **Type** | `boolean` |
+| **Description** | Enable pre-upgrade PVC snapshot gating. |
+| **Default** | `False` |
+
+#### `spec.upgradeSafety.encryptionKeyRef`
+
+| | |
+|---|---|
+| **Path** | `spec.upgradeSafety.encryptionKeyRef` |
+| **Type** | `string` |
+| **Description** | Reference to a Cloud KMS key for encrypting the snapshot. |
+| **Nullable** | `true` |
+
+#### `spec.upgradeSafety.flushBeforeSnapshot`
+
+| | |
+|---|---|
+| **Path** | `spec.upgradeSafety.flushBeforeSnapshot` |
+| **Type** | `boolean` |
+| **Description** | If true, the operator will attempt to flush/lock the Stellar database briefly before creating the snapshot. |
+| **Default** | `False` |
+
+#### `spec.upgradeSafety.haltOnCsiUnavailable`
+
+| | |
+|---|---|
+| **Path** | `spec.upgradeSafety.haltOnCsiUnavailable` |
+| **Type** | `boolean` |
+| **Description** | Halt the upgrade and emit a Warning event when the CSI snapshot driver is unavailable. |
+| **Default** | `True` |
+
+#### `spec.upgradeSafety.readyTimeoutSeconds`
+
+| | |
+|---|---|
+| **Path** | `spec.upgradeSafety.readyTimeoutSeconds` |
+| **Type** | `integer` (uint64) |
+| **Description** | Maximum time in seconds to wait for ReadyToUse before failing the upgrade. |
+| **Default** | `300` |
+
+#### `spec.upgradeSafety.volumeSnapshotClassName`
+
+| | |
+|---|---|
+| **Path** | `spec.upgradeSafety.volumeSnapshotClassName` |
+| **Type** | `string` |
+| **Description** | VolumeSnapshotClass name. If unset, the default class for the PVC's driver is used. |
+| **Nullable** | `true` |
 
 ### `spec.validatorConfig`
 
@@ -2545,7 +2742,7 @@ or pre-populating volumes. |
 |---|---|
 | **Path** | `spec.validatorConfig.seedSecretSource.csiRef` |
 | **Type** | `object` |
-| **Description** | Secrets Store CSI Driver — **recommended for production**.
+| **Description** | Secrets Store CSI Driver — **recommended for production**. |
 
 Mounts the seed directly from a KMS/Vault into the pod filesystem via a CSI volume.  The seed is never written to etcd.  The controller injects `STELLAR_SEED_FILE` into the container pointing at the mount path; stellar-core reads the key from that file path. |
 | **Nullable** | `true` |
@@ -2585,7 +2782,7 @@ Mounts the seed directly from a KMS/Vault into the pod filesystem via a CSI volu
 |---|---|
 | **Path** | `spec.validatorConfig.seedSecretSource.externalRef` |
 | **Type** | `object` |
-| **Description** | External Secrets Operator — **recommended for production**.
+| **Description** | External Secrets Operator — **recommended for production**. |
 
 The operator creates an `ExternalSecret` CR which causes ESO to pull the seed from AWS Secrets Manager, GCP Secret Manager, HashiCorp Vault, or any other supported backend and materialise it as a Kubernetes Secret in the same namespace.  The seed value is never stored in the CRD itself. |
 | **Nullable** | `true` |
@@ -2615,9 +2812,9 @@ The operator creates an `ExternalSecret` CR which causes ESO to pull the seed fr
 |---|---|
 | **Path** | `spec.validatorConfig.seedSecretSource.externalRef.remoteKey` |
 | **Type** | `string` |
-| **Description** | Path / identifier of the secret in the remote backend.
+| **Description** | Path / identifier of the secret in the remote backend. |
 
-Examples: - AWS Secrets Manager: `"prod/stellar/validator-seed"` - GCP Secret Manager: `"projects/MY_PROJECT/secrets/stellar-validator-seed"` - HashiCorp Vault: `"secret/data/stellar/validator"` |
+| | Examples: - AWS Secrets Manager: `"prod/stellar/validator-seed"` - GCP Secret Manager: `"projects/MY_PROJECT/secrets/stellar-validator-seed"` - HashiCorp Vault: `"secret/data/stellar/validator"` |
 | **Required** | *(required)* |
 
 ###### `spec.validatorConfig.seedSecretSource.externalRef.remoteProperty`
@@ -2626,7 +2823,7 @@ Examples: - AWS Secrets Manager: `"prod/stellar/validator-seed"` - GCP Secret Ma
 |---|---|
 | **Path** | `spec.validatorConfig.seedSecretSource.externalRef.remoteProperty` |
 | **Type** | `string` |
-| **Description** | Property (field) inside the remote secret to extract.
+| **Description** | Property (field) inside the remote secret to extract. |
 
 Required for secrets that store a JSON object (e.g., `{"seed": "S..."}`) and you only want the `seed` value.  Leave empty to use the whole secret value as the seed. |
 | **Nullable** | `true` |
@@ -2646,9 +2843,9 @@ Required for secrets that store a JSON object (e.g., `{"seed": "S..."}`) and you
 |---|---|
 | **Path** | `spec.validatorConfig.seedSecretSource.externalRef.secretStoreRef.kind` |
 | **Type** | `string` |
-| **Description** | Kind of the store resource.
+| **Description** | Kind of the store resource. |
 
-- `"SecretStore"` — namespaced store (only works within the same namespace) - `"ClusterSecretStore"` — cluster-wide store (recommended for production) |
+| | - `"SecretStore"` — namespaced store (only works within the same namespace) - `"ClusterSecretStore"` — cluster-wide store (recommended for production) |
 | **Default** | `ClusterSecretStore` |
 
 ###### `spec.validatorConfig.seedSecretSource.externalRef.secretStoreRef.name`
@@ -2666,7 +2863,7 @@ Required for secrets that store a JSON object (e.g., `{"seed": "S..."}`) and you
 |---|---|
 | **Path** | `spec.validatorConfig.seedSecretSource.localRef` |
 | **Type** | `object` |
-| **Description** | Plain Kubernetes Secret — **development only**.
+| **Description** | Plain Kubernetes Secret — **development only**. |
 
 Points to an existing `Secret` in the same namespace.  The secret must contain the key specified in `key` (defaults to `STELLAR_CORE_SEED`). |
 | **Nullable** | `true` |
@@ -2696,7 +2893,7 @@ Points to an existing `Secret` in the same namespace.  The secret must contain t
 |---|---|
 | **Path** | `spec.validatorConfig.seedSecretSource.vaultRef` |
 | **Type** | `object` |
-| **Description** | HashiCorp Vault via the **Vault Agent Injector** (init + sidecar).
+| **Description** | HashiCorp Vault via the **Vault Agent Injector** (init + sidecar). |
 
 Requires the Vault Agent Injector mutating webhook in the cluster. The operator sets standard `vault.hashicorp.com/*` pod annotations; the injector adds the Vault Agent containers and renders the secret file under `/vault/secrets/`. |
 | **Nullable** | `true` |
@@ -2808,7 +3005,6 @@ Requires the Vault Agent Injector mutating webhook in the cluster. The operator 
 
 ## Status Fields
 
-
 ### `status.bgpStatus`
 
 | | |
@@ -2853,6 +3049,51 @@ Requires the Vault Agent Injector mutating webhook in the cluster. The operator 
 | **Description** | Whether BGP sessions are established |
 | **Required** | *(required)* |
 
+### `status.blueGreenActiveColor`
+
+| | |
+|---|---|
+| **Path** | `status.blueGreenActiveColor` |
+| **Type** | `string` |
+| **Description** | Active deployment color for Validator blue/green (`blue` or `green`). |
+| **Nullable** | `true` |
+
+### `status.blueGreenMessage`
+
+| | |
+|---|---|
+| **Path** | `status.blueGreenMessage` |
+| **Type** | `string` |
+| **Description** | Human-readable message for the current Validator blue/green rollout. |
+| **Nullable** | `true` |
+
+### `status.blueGreenPhase`
+
+| | |
+|---|---|
+| **Path** | `status.blueGreenPhase` |
+| **Type** | `string` |
+| **Description** | Validator blue/green rollout phase (e.g. `BlueActive`, `WaitingForGreen`, `GreenActive`). |
+| **Nullable** | `true` |
+
+### `status.blueGreenSnapshotName`
+
+| | |
+|---|---|
+| **Path** | `status.blueGreenSnapshotName` |
+| **Type** | `string` |
+| **Description** | VolumeSnapshot used to seed the green Validator PVC (if any). |
+| **Nullable** | `true` |
+
+### `status.blueGreenTargetVersion`
+
+| | |
+|---|---|
+| **Path** | `status.blueGreenTargetVersion` |
+| **Type** | `string` |
+| **Description** | Target Core version for an in-progress Validator blue/green rollout. |
+| **Nullable** | `true` |
+
 ### `status.canaryReadyReplicas`
 
 | | |
@@ -2886,9 +3127,9 @@ Requires the Vault Agent Injector mutating webhook in the cluster. The operator 
 |---|---|
 | **Path** | `status.conditions` |
 | **Type** | `array` of `object` |
-| **Description** | Readiness conditions following Kubernetes conventions
+| **Description** | Readiness conditions following Kubernetes conventions |
 
-Standard conditions include: - Ready: True when all sub-resources are healthy and the node is operational - Progressing: True when the node is being created, updated, or syncing - Degraded: True when the node is operational but experiencing issues |
+| | Standard conditions include: - Ready: True when all sub-resources are healthy and the node is operational - Progressing: True when the node is being created, updated, or syncing - Degraded: True when the node is operational but experiencing issues |
 
 ### `status.drStatus`
 
@@ -3109,7 +3350,7 @@ Standard conditions include: - Ready: True when all sub-resources are healthy an
 |---|---|
 | **Path** | `status.phase` |
 | **Type** | `string` |
-| **Description** | Current phase of the node lifecycle (Pending, Creating, Running, Syncing, Ready, Failed, Degraded, Remediating, Terminating)
+| **Description** | Current phase of the node lifecycle (Pending, Creating, Running, Syncing, Ready, Failed, Degraded, Remediating, Terminating) |
 
 DEPRECATED: Use the conditions array instead. This field is maintained for backward compatibility and will be removed in a future version. The phase is now derived from the conditions. |
 | **Required** | *(required)* |

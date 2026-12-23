@@ -5,6 +5,7 @@ or running a Wasm validation plugin in the Stellar-K8s operator.  Each entry
 includes the exact error text, root cause, diagnostic steps, and a fix.
 
 > **Related documents**
+>
 > - [Wasm Plugin API Reference](./wasm-api.md)
 > - [Hello World Tutorial](../../examples/wasm-plugins/hello-world/README.md)
 
@@ -60,14 +61,12 @@ All Wasm-related log lines carry one of two targets:
 | `stellar_operator::webhook::runtime` | Plugin load, unload, execution lifecycle |
 | `wasm_plugin` | `log_message` calls emitted by the plugin itself |
 
-### Stream logs in real time
 
 ```bash
 kubectl logs -n stellar-operator-system deployment/stellar-operator -f \
   | grep -E "wasm_plugin|webhook::runtime|PluginError"
 ```
 
-### Increase log verbosity
 
 If the default log level hides `DEBUG` lines, patch the operator deployment:
 
@@ -78,7 +77,6 @@ kubectl set env deployment/stellar-operator \
 kubectl rollout restart deployment/stellar-operator -n stellar-operator-system
 ```
 
-### Inspect a specific admission event
 
 ```bash
 # Create the resource and capture the full API server error
@@ -93,24 +91,24 @@ kubectl logs -n stellar-operator-system deployment/stellar-operator \
 
 ## Plugin load errors
 
-### Missing `validate` export
 
-**Error message**
+#### Error message — Missing `validate` export
 
 ```
 PluginError: Plugin my-plugin must export a 'validate' function
 ```
 
-**Cause**
+#### Cause — Missing `validate` export
 
 The compiled Wasm module does not have a public symbol named `validate`.  This
 happens when:
+
 - The entry point is named differently (e.g. `run`, `check`, `validate_node`)
 - The `#[no_mangle]` attribute is missing
 - The function is not `pub`
 - The crate type is `lib` (produces `rlib`) instead of `cdylib`
 
-**Fix**
+#### Fix — Missing `validate` export
 
 Ensure your entry point is declared exactly as:
 
@@ -135,22 +133,21 @@ wasm-objdump -x target/wasm32-unknown-unknown/release/my_plugin.wasm \
 
 ---
 
-### Missing `memory` export
 
-**Error message**
+#### Error message — Missing `memory` export
 
 ```
 PluginError: Plugin my-plugin must export 'memory'
 ```
 
-**Cause**
+#### Cause — Missing `memory` export
 
 The Wasm module does not export its linear memory.  With
 `wasm32-unknown-unknown` and `crate-type = ["cdylib"]` this is exported
 automatically.  It can be suppressed if you use a custom linker script or a
 language other than Rust that requires an explicit memory export.
 
-**Fix**
+#### Fix — Missing `memory` export
 
 For Rust, ensure you are using:
 
@@ -168,16 +165,15 @@ wasm-ld --export=memory ...
 
 ---
 
-### SHA256 integrity mismatch
 
-**Error message**
+#### Error message — SHA256 integrity mismatch
 
 ```
 PluginError: Plugin my-plugin integrity check failed:
   expected abc123..., got def456...
 ```
 
-**Cause**
+#### Cause — SHA256 integrity mismatch
 
 The `metadata.sha256` field in `plugins.yaml` does not match the actual binary
 loaded from the ConfigMap, Secret, or URL.  Common causes:
@@ -187,7 +183,7 @@ loaded from the ConfigMap, Secret, or URL.  Common causes:
 - Base64 encoding introduced padding differences
 - The wrong key was referenced in the ConfigMap
 
-**Fix**
+#### Fix — SHA256 integrity mismatch
 
 Recompute the hash from the **exact file** you are deploying:
 
@@ -208,9 +204,8 @@ If you want to skip integrity verification during development, omit the
 
 ---
 
-### Invalid Wasm binary / bad magic bytes
 
-**Error message**
+#### Error message — Invalid Wasm binary / bad magic bytes
 
 ```
 PluginError: Failed to compile plugin my-plugin:
@@ -224,7 +219,7 @@ PluginError: Failed to compile plugin my-plugin:
   invalid magic number at offset 0
 ```
 
-**Cause**
+#### Cause — Invalid Wasm binary / bad magic bytes
 
 The binary stored in the ConfigMap is not a valid Wasm file.  Common causes:
 
@@ -232,7 +227,7 @@ The binary stored in the ConfigMap is not a valid Wasm file.  Common causes:
 - The file was base64-encoded a second time before being stored
 - The file was corrupted during transfer
 
-**Fix**
+#### Fix — Invalid Wasm binary / bad magic bytes
 
 ```bash
 # Inspect the first 8 bytes of the file
@@ -255,7 +250,6 @@ kubectl create configmap my-plugin \
 
 ---
 
-### ConfigMap or Secret not found
 
 **Error message** (in operator logs)
 
@@ -264,12 +258,12 @@ ERROR stellar_operator::webhook: Failed to load plugin my-plugin:
   ConfigMap "my-plugin" not found in namespace "stellar-operator-system"
 ```
 
-**Cause**
+#### Cause — ConfigMap or Secret not found
 
 The `configMapRef.name` or `secretRef.name` in `plugins.yaml` does not match
 any resource in the specified namespace.
 
-**Fix**
+#### Fix — ConfigMap or Secret not found
 
 ```bash
 # List ConfigMaps in the operator namespace
@@ -292,7 +286,6 @@ configMapRef:
 
 ---
 
-### Plugin already loaded (409 conflict)
 
 **Error message** (REST API)
 
@@ -301,7 +294,7 @@ HTTP 409 Conflict
 {"error": "plugin 'my-plugin' is already loaded; unload it first"}
 ```
 
-**Fix**
+#### Fix — Plugin already loaded (409 conflict)
 
 Unload the existing plugin before loading the new version:
 
@@ -329,15 +322,14 @@ kubectl rollout restart deployment/stellar-operator -n stellar-operator-system
 
 ## Runtime / sandboxing errors
 
-### Out of fuel — instruction limit exceeded
 
-**Error message**
+#### Error message — Out of fuel — instruction limit exceeded
 
 ```
 PluginError: Plugin exceeded instruction limit
 ```
 
-**Cause**
+#### Cause — Out of fuel — instruction limit exceeded
 
 The plugin consumed more Wasmtime fuel than `maxFuel` allows before returning.
 Fuel maps roughly to Wasm instruction count (~1 fuel per instruction).  Typical
@@ -347,7 +339,7 @@ causes:
 - An accidental infinite or near-infinite loop
 - Heavy string formatting in log messages
 
-**Diagnosis**
+#### Diagnosis — Out of fuel — instruction limit exceeded
 
 Add `log_message` calls to identify which section is expensive:
 
@@ -359,7 +351,7 @@ log("registry check done");
 
 Watch the logs to see which section never produces a "done" message.
 
-**Fix**
+#### Fix — Out of fuel — instruction limit exceeded
 
 Option A — increase `maxFuel` in `plugins.yaml`:
 
@@ -389,15 +381,14 @@ for (i, item) in items.iter().enumerate() {
 
 ---
 
-### Execution timeout
 
-**Error message**
+#### Error message — Execution timeout
 
 ```
 PluginError: Plugin execution timeout
 ```
 
-**Cause**
+#### Cause — Execution timeout
 
 The plugin did not return within `timeoutMs` milliseconds (default: 1 000 ms).
 Wasmtime's epoch-based interruption fires independently of fuel.  Causes:
@@ -406,7 +397,7 @@ Wasmtime's epoch-based interruption fires independently of fuel.  Causes:
 - Blocking I/O attempt (will always time out — no I/O is available)
 - Tight loop that consumes fuel slowly enough to avoid the fuel trap first
 
-**Fix**
+#### Fix — Execution timeout
 
 Option A — increase `timeoutMs`:
 
@@ -424,9 +415,8 @@ or stall until the epoch fires.
 
 ---
 
-### Out of memory
 
-**Error message**
+#### Error message — Out of memory
 
 ```
 PluginError: Plugin execution failed: memory allocation failed
@@ -439,7 +429,7 @@ PluginError: Plugin execution failed: wasm `unreachable` instruction executed
   (OOM abort inside plugin)
 ```
 
-**Cause**
+#### Cause — Out of memory
 
 The plugin requested more linear memory than `maxMemoryBytes` allows (default:
 16 MiB), or the Wasm stack overflowed during deep recursion.
@@ -450,7 +440,7 @@ Common causes:
 - Accumulating all validation errors into a large `Vec` before returning
 - Deep recursive calls (use iterative algorithms instead)
 
-**Diagnosis**
+#### Diagnosis — Out of memory
 
 ```bash
 # Check how much memory is actually being used
@@ -458,7 +448,7 @@ kubectl logs -n stellar-operator-system deployment/stellar-operator \
   | grep "memory_used"
 ```
 
-**Fix**
+#### Fix — Out of memory
 
 Option A — increase `maxMemoryBytes`:
 
@@ -475,15 +465,14 @@ streaming rather than deserialising the entire document.
 
 ---
 
-### Wasm stack overflow
 
-**Error message**
+#### Error message — Wasm stack overflow
 
 ```
 PluginError: Plugin execution failed: call stack exhausted
 ```
 
-**Cause**
+#### Cause — Wasm stack overflow
 
 The Wasm call stack depth exceeded 512 KiB (the fixed Wasmtime stack limit).
 This is separate from heap memory.  Common causes:
@@ -492,7 +481,7 @@ This is separate from heap memory.  Common causes:
 - Mutual recursion that grows unboundedly
 - Very deep serde deserialization of nested JSON (> ~50 levels)
 
-**Fix**
+#### Fix — Wasm stack overflow
 
 Replace recursive logic with an iterative equivalent:
 
@@ -518,22 +507,21 @@ fn walk(root: &Value) -> bool {
 
 ---
 
-### Plugin panic / unreachable trap
 
-**Error message**
+#### Error message — Plugin panic / unreachable trap
 
 ```
 PluginError: Plugin execution failed:
   wasm `unreachable` instruction executed
 ```
 
-**Cause**
+#### Cause — Plugin panic / unreachable trap
 
 The plugin executed a Wasm `unreachable` instruction.  With `panic = "abort"`
 (recommended), a Rust `panic!`, failed `unwrap()`, index-out-of-bounds, or
 integer overflow compiles to `unreachable`.
 
-**Diagnosis**
+#### Diagnosis — Plugin panic / unreachable trap
 
 Reproduce the failure in a unit test on the native target:
 
@@ -541,7 +529,7 @@ Reproduce the failure in a unit test on the native target:
 cargo test -- --nocapture 2>&1 | grep "panicked"
 ```
 
-**Fix**
+#### Fix — Plugin panic / unreachable trap
 
 Replace `unwrap()` / `expect()` with explicit error handling:
 
@@ -568,9 +556,8 @@ let total = a.saturating_add(b);
 
 ---
 
-### Invalid memory access (out-of-bounds)
 
-**Error message**
+#### Error message — Invalid memory access (out-of-bounds)
 
 ```
 PluginError: Plugin execution failed:
@@ -584,7 +571,7 @@ PluginError: Plugin execution failed:
   out of bounds memory access
 ```
 
-**Cause**
+#### Cause — Invalid memory access (out-of-bounds)
 
 The plugin passed an invalid pointer to a host function, or the Wasm linker
 placed data segments beyond the declared memory size.  With Rust and
@@ -593,7 +580,7 @@ placed data segments beyond the declared memory size.  With Rust and
 - Manually constructed raw pointers with incorrect offsets
 - Calling host functions with a `len` larger than the buffer
 
-**Fix**
+#### Fix — Invalid memory access (out-of-bounds)
 
 Always derive pointers from actual allocated slices:
 
@@ -609,9 +596,8 @@ Never pass a hard-coded or arithmetic-derived pointer offset — always use
 
 ## I/O and JSON errors
 
-### Empty output buffer — request silently denied
 
-**Symptom**
+#### Symptom — Empty output buffer — request silently denied
 
 `kubectl apply` returns a denial with the message:
 
@@ -621,14 +607,14 @@ admission webhook denied the request: Plugin returned error code: 0
 
 or the request is denied with no message even though your policy should allow it.
 
-**Cause**
+#### Cause — Empty output buffer — request silently denied
 
 `write_output` was never called (or returned an error that was silently ignored),
 leaving the output buffer empty.  The runtime falls back to interpreting the
 return code: code `0` with no output → `allowed`, but some runtime versions
 treat empty output as a denial.
 
-**Fix**
+#### Fix — Empty output buffer — request silently denied
 
 Always call `write_output` exactly once, unconditionally, before returning:
 
@@ -646,21 +632,20 @@ pub extern "C" fn validate() -> i32 {
 
 ---
 
-### Failed to parse plugin output
 
-**Error message**
+#### Error message — Failed to parse plugin output
 
 ```
 PluginError: Failed to parse plugin output:
   missing field `allowed` at line 1 column 2
 ```
 
-**Cause**
+#### Cause — Failed to parse plugin output
 
 The JSON written to the output buffer is either malformed or missing the
 required `allowed` field.
 
-**Diagnosis**
+#### Diagnosis — Failed to parse plugin output
 
 Add a `log_message` call just before `write_output` to print the JSON:
 
@@ -672,7 +657,7 @@ unsafe { write_output(json.as_ptr(), json.len() as i32); }
 
 Then read it from the operator logs.
 
-**Fix**
+#### Fix — Failed to parse plugin output
 
 Ensure `allowed` is always present.  With the recommended `ValidationOutput`
 struct and `#[derive(Serialize)]`, this is automatic as long as the struct is
@@ -681,9 +666,8 @@ field name is lowercase `allowed` (not `Allowed` or `allow`).
 
 ---
 
-### `get_input_len` returns 0 or negative
 
-**Symptom**
+#### Symptom — `get_input_len` returns 0 or negative
 
 Plugin logs show:
 
@@ -691,7 +675,7 @@ Plugin logs show:
 hello-world: failed to read input: get_input_len returned 0
 ```
 
-**Cause**
+#### Cause — `get_input_len` returns 0 or negative
 
 The host input buffer is empty, which should not happen in normal operation.
 Possible causes:
@@ -700,7 +684,7 @@ Possible causes:
   check or diagnostic call)
 - A bug in a custom test harness that calls `validate()` without pre-loading input
 
-**Fix**
+#### Fix — `get_input_len` returns 0 or negative
 
 Return a graceful denial rather than crashing:
 
@@ -714,9 +698,8 @@ if len <= 0 {
 
 ---
 
-### `read_input` partial read
 
-**Symptom**
+#### Symptom — `read_input` partial read
 
 Plugin logs show:
 
@@ -724,7 +707,7 @@ Plugin logs show:
 hello-world: failed to read input: read_input: expected 1024 bytes, got 512
 ```
 
-**Cause**
+#### Cause — `read_input` partial read
 
 The buffer passed to `read_input` was smaller than the value returned by
 `get_input_len`.  This can happen if:
@@ -733,7 +716,7 @@ The buffer passed to `read_input` was smaller than the value returned by
   possible in the current runtime, but defensive coding is good practice)
 - A manual pointer calculation underestimates the buffer size
 
-**Fix**
+#### Fix — `read_input` partial read
 
 Always allocate based on the return value of `get_input_len`:
 
@@ -746,9 +729,8 @@ if read != len { /* error */ }
 
 ---
 
-### `write_output` returns -1
 
-**Symptom**
+#### Symptom — `write_output` returns -1
 
 Plugin logs show:
 
@@ -756,12 +738,12 @@ Plugin logs show:
 hello-world: write_output returned -1
 ```
 
-**Cause**
+#### Cause — `write_output` returns -1
 
 The pointer and length passed to `write_output` pointed outside the module's
 linear memory, or `len` was negative.
 
-**Fix**
+#### Fix — `write_output` returns -1
 
 ```rust
 fn write_output_struct(output: &ValidationOutput) {
@@ -785,13 +767,12 @@ is safe within the memory limits.
 
 ## Deterministic failures
 
-### Plugin always denies — even valid resources
 
-**Symptom**
+#### Symptom — Plugin always denies — even valid resources
 
 Every admission request is denied, including ones that should clearly pass.
 
-**Diagnosis checklist**
+#### Diagnosis checklist — Plugin always denies — even valid resources
 
 1. Check `write_output` is being called — add a log line immediately before it.
 2. Confirm `allowed: true` is being set in the output struct for passing cases.
@@ -799,7 +780,7 @@ Every admission request is denied, including ones that should clearly pass.
 4. Run unit tests: `cargo test -- --nocapture` to see all logic branches.
 5. Check the `failOpen` setting — if `false` and the plugin errors, it denies.
 
-**Minimal diagnostic plugin**
+#### Minimal diagnostic plugin — Plugin always denies — even valid resources
 
 Temporarily replace your plugin with a pass-through to confirm the runtime is
 working:
@@ -818,13 +799,12 @@ plugin logic.
 
 ---
 
-### Plugin always allows — policy not enforced
 
-**Symptom**
+#### Symptom — Plugin always allows — policy not enforced
 
 Resources that violate your policy are being admitted without error.
 
-**Diagnosis checklist**
+#### Diagnosis checklist — Plugin always allows — policy not enforced
 
 1. Confirm the plugin is in the `operations` list for the operation you are
    testing (e.g. you may have `["CREATE"]` but are testing `UPDATE`).
@@ -836,14 +816,13 @@ Resources that violate your policy are being admitted without error.
 
 ---
 
-### Wrong field path — policy never matches
 
-**Symptom**
+#### Symptom — Wrong field path — policy never matches
 
 A rule that checks `spec.network` never triggers, even when the field is clearly
 set.
 
-**Cause**
+#### Cause — Wrong field path — policy never matches
 
 `serde_json::Value::pointer` uses `/`-separated paths with a leading `/`:
 
@@ -858,7 +837,7 @@ object.pointer("spec/network")
 object.pointer("/spec/network")
 ```
 
-**Fix**
+#### Fix — Wrong field path — policy never matches
 
 Always use a leading `/` with `pointer`:
 
@@ -883,16 +862,15 @@ let network = object
 
 ## Build and compilation errors
 
-### Unknown target `wasm32-unknown-unknown`
 
-**Error message**
+#### Error message — Unknown target `wasm32-unknown-unknown`
 
 ```
 error[E0463]: can't find crate for `std`
 note: the `wasm32-unknown-unknown` target may not be installed
 ```
 
-**Fix**
+#### Fix — Unknown target `wasm32-unknown-unknown`
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -900,21 +878,20 @@ rustup target add wasm32-unknown-unknown
 
 ---
 
-### Linker error: symbol not found
 
-**Error message**
+#### Error message — Linker error: symbol not found
 
 ```
 error: linking with `rust-lld` failed: exit status: 1
   = note: rust-lld: error: undefined symbol: __some_libc_function
 ```
 
-**Cause**
+#### Cause — Linker error: symbol not found
 
 You (or a dependency) are calling a function that does not exist in
 `wasm32-unknown-unknown` (no OS, no libc).
 
-**Diagnosis**
+#### Diagnosis — Linker error: symbol not found
 
 Find which crate pulls in the problematic symbol:
 
@@ -922,7 +899,7 @@ Find which crate pulls in the problematic symbol:
 cargo tree --target wasm32-unknown-unknown | grep <crate-name>
 ```
 
-**Fix**
+#### Fix — Linker error: symbol not found
 
 - Replace OS-dependent crates with Wasm-compatible alternatives.
 - For `std::time::SystemTime` → use a counter or omit timestamps.
@@ -937,14 +914,13 @@ some-crate = { version = "1.0", default-features = false }
 
 ---
 
-### Binary too large
 
-**Symptom**
+#### Symptom — Binary too large
 
 The `.wasm` file is several MiB, Kubernetes rejects the ConfigMap, or the plugin
 takes hundreds of milliseconds to load.
 
-**Fix**
+#### Fix — Binary too large
 
 Apply all of the following in `Cargo.toml`:
 
@@ -973,9 +949,8 @@ The `cargo-bloat` tool identifies which crates contribute most to binary size.
 
 ---
 
-### `std` feature not available for `wasm32-unknown-unknown`
 
-**Error message**
+#### Error message — `std` feature not available for `wasm32-unknown-unknown`
 
 ```
 error[E0433]: failed to resolve: use of undeclared crate or module `std`
@@ -983,14 +958,14 @@ error[E0433]: failed to resolve: use of undeclared crate or module `std`
 
 or a dependency fails to compile citing missing platform support.
 
-**Cause**
+#### Cause — `std` feature not available for `wasm32-unknown-unknown`
 
 `wasm32-unknown-unknown` is a `no_std` target — the Rust standard library is
 not available in the traditional sense.  However, Rust's `std` *is* available
 for this target as a pre-compiled sysroot, so this error usually means a
 dependency is checking `#[cfg(target_os = "...")]` and failing.
 
-**Fix**
+#### Fix — `std` feature not available for `wasm32-unknown-unknown`
 
 Use `no_std`-compatible crates, or add the `wasm` feature flag if the crate
 provides one.  Check the crate's documentation for Wasm support.
@@ -1002,7 +977,6 @@ support on `wasm32-unknown-unknown` is available and works out of the box.
 
 ## Deployment errors
 
-### Webhook timeout — request takes too long
 
 **Error message** (in `kubectl apply`)
 
@@ -1013,13 +987,13 @@ Error from server: error when creating "my-node.yaml":
   Post "https://...": context deadline exceeded
 ```
 
-**Cause**
+#### Cause — Webhook timeout — request takes too long
 
 The Kubernetes API server's webhook timeout (configured in
 `ValidatingWebhookConfiguration`) expired before the operator responded.  The
 operator plugin timeout is separate from this.
 
-**Fix**
+#### Fix — Webhook timeout — request takes too long
 
 Increase the webhook timeout in `ValidatingWebhookConfiguration`:
 
@@ -1039,21 +1013,20 @@ limits:
 
 ---
 
-### All requests denied after plugin is loaded
 
-**Symptom**
+#### Symptom — All requests denied after plugin is loaded
 
 Every `kubectl apply` for a StellarNode fails immediately after loading a new
 plugin, even for resources that worked before.
 
-**Diagnosis**
+#### Diagnosis — All requests denied after plugin is loaded
 
 ```bash
 kubectl logs -n stellar-operator-system deployment/stellar-operator \
   --since=5m | grep -E "ERROR|WARN|denied"
 ```
 
-**Common causes and fixes**
+#### Common causes and fixes — All requests denied after plugin is loaded
 
 | Cause | Fix |
 |---|---|
@@ -1064,19 +1037,18 @@ kubectl logs -n stellar-operator-system deployment/stellar-operator \
 
 ---
 
-### Plugin not called — operation not matched
 
-**Symptom**
+#### Symptom — Plugin not called — operation not matched
 
 The plugin does not log anything and the policy is not enforced, but other
 plugins work fine.
 
-**Cause**
+#### Cause — Plugin not called — operation not matched
 
 The `operations` list in `plugins.yaml` does not include the operation you are
 testing.
 
-**Fix**
+#### Fix — Plugin not called — operation not matched
 
 ```yaml
 operations:
@@ -1099,7 +1071,7 @@ When `failOpen: true` is set, any plugin error (timeout, OOM, panic, bad JSON)
 results in the request being **allowed** with a warning annotation rather than
 denied.  This is intentional for non-critical checks.
 
-**Verifying fail-open is active**
+#### Verifying fail-open is active — Plugin not called — operation not matched
 
 ```bash
 kubectl logs -n stellar-operator-system deployment/stellar-operator \
@@ -1108,13 +1080,13 @@ kubectl logs -n stellar-operator-system deployment/stellar-operator \
 #   Plugin my-plugin failed (fail-open): Plugin execution timeout
 ```
 
-**When to use `failOpen: true`**
+#### When to use `failOpen: true` — Plugin not called — operation not matched
 
 - Advisory checks that should not block deployments
 - New plugins being rolled out to production for the first time
 - Non-security-critical policies (e.g. label suggestions)
 
-**When to use `failOpen: false` (default)**
+#### When to use `failOpen: false` (default) — Plugin not called — operation not matched
 
 - Security policies (image registry enforcement, network restrictions)
 - Compliance checks that must be enforced

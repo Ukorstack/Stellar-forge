@@ -1,3 +1,6 @@
+# Defines a Kustomization for the multi-cluster-system namespace that bundles the validator manifests (namespace, service account, network policy, statefulset, service, and external-dns).
+# Applies common multi-cluster validator labels and pins the validator container image to ghcr.io/example/validator:v1.0.0.
+# Use this when deploying or customizing the full multi-cluster validator stack with `kubectl apply -k`.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: multi-cluster-system

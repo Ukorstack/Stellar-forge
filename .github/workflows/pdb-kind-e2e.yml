@@ -1,4 +1,7 @@
+# Tests the PDB controller and drain-blocking behavior in a kind cluster.
 name: PDB controller kind e2e
+
+# Runs PDB controller unit tests and kind-based end-to-end tests.
 
 on:
   pull_request:
@@ -8,6 +11,10 @@ on:
       - "controller/Cargo.toml"
       - ".github/workflows/pdb-kind-e2e.yml"
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

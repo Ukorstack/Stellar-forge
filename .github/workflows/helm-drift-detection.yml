@@ -1,3 +1,6 @@
+# Automated Helm Release Drift Detection — renders the Helm chart and compares
+# the output against committed manifests to detect unintended drift.
+
 name: Automated Helm Release Drift Detection
 
 on:
@@ -14,10 +17,21 @@ on:
       - 'scripts/check-helm-drift.sh'
       - '.github/workflows/helm-drift-detection.yml'
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   helm-drift:
     name: Helm Rendered Manifest Drift Detection
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
 
     steps:
       - name: Checkout Repository

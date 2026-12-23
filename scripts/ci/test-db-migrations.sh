@@ -17,6 +17,24 @@
 # pointing at an isolated Postgres instance. Safe test credentials only.
 set -euo pipefail
 
+usage() {
+  cat <<'EOF'
+Usage: scripts/ci/test-db-migrations.sh [-h|--help]
+Runs the Rust database migration harness (fresh, existing-data, and rollback) against db/migrations/*.up.sql.
+Required env: DATABASE_URL (isolated Postgres URL; this script does not provision Postgres).
+Options: -h, --help  Show this help and exit.
+EOF
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+  esac
+done
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 

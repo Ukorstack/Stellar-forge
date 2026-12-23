@@ -242,6 +242,7 @@
   "timepicker": {},
   "timezone": "browser",
   "title": "Stellar Validator Nodes - SCP Metrics",
+  "description": "Tracks Stellar validator node consensus performance, including ledger close times, throughput, SCP phase timing, quorum failures, and peer connectivity.",
   "uid": "stellar_validator_dashboard",
   "version": 1,
   "weekStart": ""

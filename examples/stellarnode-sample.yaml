@@ -1,3 +1,6 @@
+# Creates a minimal single-replica StellarNode (stellarnode-sample) with commented-out
+# templates for optional namespace, resource limits/requests, and node configuration.
+# Use this as a basic starter manifest when deploying a simple StellarNode or building a custom spec.
 apiVersion: starlight.example.com/v1alpha1
 kind: StellarNode
 metadata:

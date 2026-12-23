@@ -178,6 +178,7 @@ spec:
    - Emit scaling events for audit trail
 
 5. **Metrics Exposure**
+
    ```
    stellar_autoscaler_current_replicas{name, namespace}
    stellar_autoscaler_desired_replicas{name, namespace}
@@ -213,30 +214,35 @@ spec:
 ## Testing Strategy
 
 ### Unit Tests
+
 - Metrics calculation logic
 - Prediction algorithm accuracy
 - Cost calculation correctness
 - Policy evaluation logic
 
 ### Integration Tests
+
 - HPA integration with custom metrics
 - KEDA ScaledObject creation
 - Prometheus adapter configuration
 - Schedule-based scaling triggers
 
 ### E2E Tests
+
 - Simulate traffic spike and verify proactive scaling
 - Test scale-down during low traffic
 - Verify cost limits are enforced
 - Test spot instance fallback
 
 ### Load Tests
+
 - Generate realistic traffic patterns
 - Measure scaling latency (time to add replica)
 - Verify no service degradation during scaling
 - Test with 100+ replicas
 
 ### Chaos Tests
+
 - Metrics endpoint failures
 - Prediction model errors
 - Cloud API unavailability

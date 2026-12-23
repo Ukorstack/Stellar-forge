@@ -6,8 +6,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator
 rules:
 - apiGroups:
@@ -290,8 +290,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-namespace-reader
 rules:
 - apiGroups:
@@ -309,8 +309,7 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+
   name: stellar-operator-node-reader
 rules:
 - apiGroups:
@@ -329,8 +328,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -348,8 +347,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-namespace-reader
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -367,8 +366,7 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+
   name: stellar-operator-node-reader
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -388,8 +386,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-defaults
 ---
 apiVersion: v1
@@ -403,8 +401,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-config
   namespace: stellar-system
 ---
@@ -415,8 +413,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellarnodes.stellar.org
 spec:
   group: stellar.org
@@ -904,8 +902,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: tenants.stellar.org
 spec:
   group: stellar.org
@@ -994,8 +992,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: tenantusages.stellar.org
 spec:
   group: stellar.org
@@ -1063,8 +1061,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator
 spec:
   replicas: 3
@@ -1128,7 +1126,7 @@ spec:
           value: stellar-system
         - name: REST_API_PORT
           value: '9090'
-        image: ghcr.io/stellar/stellar-k8s:0.1.0
+
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -1193,7 +1191,7 @@ spec:
           value: stellar-operator
         - name: RUST_LOG
           value: info
-        image: ghcr.io/stellar/stellar-k8s:0.1.0
+        image: ghcr.io/stellar/stellar-k8s:3.1.0
         imagePullPolicy: IfNotPresent
         name: crash-analyzer
         resources:
@@ -1229,8 +1227,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-default-deny
   namespace: stellar-system
 spec:
@@ -1288,8 +1286,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator-test
   namespace: stellar-system
 spec:
@@ -1298,7 +1296,7 @@ spec:
     - /bin/sh
     - -c
     - "set -e\necho \"=== Stellar Operator Helm Test ===\"\n\n# Test 1: Operator deployment is ready\necho \"Test 1: Checking operator deployment...\"\nkubectl wait --for=condition=available --timeout=60s \\\n  deployment/stellar-operator \\\n  -n stellar-system\necho \"✓ Operator deployment is ready\"\n\n# Test 2: CRDs are installed\necho \"Test 2: Checking CRD installation...\"\nkubectl get crd stellarnodes.stellar.org\necho \"✓ StellarNode CRD is installed\"\n\n# Test 3: Service is accessible\necho \"Test 3: Checking service accessibility...\"\nkubectl get service stellar-operator -n stellar-system\necho \"✓ Operator service exists\"\n\n# Test 4: Metrics endpoint is responding\necho \"Test 4: Checking metrics endpoint...\"\nPOD_NAME=$(kubectl get pods -n stellar-system -l app.kubernetes.io/name=stellar-operator -o jsonpath='{.items[0].metadata.name}')\nkubectl exec -n stellar-system $POD_NAME -- wget -q -O- http://localhost:9090/metrics | grep -q \"stellar_\"\necho \"✓ Metrics endpoint is responding\"\n\n# Test 5: RBAC permissions\necho \"Test 5: Checking RBAC permissions...\"\nkubectl auth can-i get stellarnodes --as=system:serviceaccount:stellar-system:stellar-operator\nkubectl auth can-i create pods --as=system:serviceaccount:stellar-system:stellar-operator\necho \"✓ RBAC permissions are configured\"\n\n# Test 6: Webhook configuration (if enabled)\necho \"Test 6: Checking admission webhook...\"\nkubectl get validatingwebhookconfigurations | grep stellar\necho \"✓ Admission webhook is configured\"\n\necho \"\"\necho \"=== All Tests Passed ===\"\necho \"✓ Stellar Operator is healthy and ready\"\n"
-    image: ghcr.io/stellar/stellar-k8s:0.1.0
+
     imagePullPolicy: IfNotPresent
     name: test
     securityContext:
@@ -1322,8 +1320,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator
 spec:
   minAvailable: 1
@@ -1339,8 +1337,8 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator
 spec:
   ports:
@@ -1364,6 +1362,6 @@ metadata:
     app.kubernetes.io/instance: stellar-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: stellar-operator
-    app.kubernetes.io/version: 0.1.0
-    helm.sh/chart: stellar-operator-0.1.0
+    app.kubernetes.io/version: 3.1.0
+    helm.sh/chart: stellar-operator-3.1.0
   name: stellar-operator

@@ -396,6 +396,7 @@ spec:
    - Rotate secrets automatically
 
 6. **Metrics and Dashboards**
+
    ```
    stellar_gitops_sync_status{environment, application}
    stellar_gitops_drift_detected{environment, resource}
@@ -435,18 +436,21 @@ spec:
 ## Testing Strategy
 
 ### Unit Tests
+
 - Sync policy evaluation
 - Drift detection logic
 - Canary promotion decisions
 - Environment promotion logic
 
 ### Integration Tests
+
 - ArgoCD Application creation
 - Flux Kustomization creation
 - Flagger Canary creation
 - Secret encryption/decryption
 
 ### E2E Tests
+
 - Full GitOps sync cycle
 - Drift detection and remediation
 - Canary deployment with rollback
@@ -454,6 +458,7 @@ spec:
 - Secret rotation
 
 ### Chaos Tests
+
 - Git repository unavailable
 - ArgoCD/Flux controller down
 - Network partition during sync

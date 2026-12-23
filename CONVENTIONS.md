@@ -166,4 +166,3 @@ These conventions are enforced by:
 
 If you find a file that violates these conventions and is not covered by the checklist, open
 a PR to fix it or add it to the checklist.
-

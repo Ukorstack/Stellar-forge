@@ -9,14 +9,17 @@ Stellar-K8s is a Kubernetes operator for managing Stellar Core infrastructure us
 ## 2. Setup Your Environment
 
 ### Linux
+
 - Install `kubectl`, `kind` or `minikube`, `docker`, `rust`, and `cargo`.
 - After cloning, run `make health` (or `make ci-local` for the full gate).
 
 ### macOS
+
 - Use Homebrew to install dependencies: `brew install kubectl kind docker rustup`.
 - Follow the same validation steps as Linux.
 
 ### Windows / WSL2
+
 - Use WSL2 for development.
 - Install `kubectl`, `docker`, and `rustup` inside WSL.
 - See `docs/installation-wsl2.md` for additional guidance.
@@ -27,6 +30,7 @@ For the full command checklist and rationale, see
 ## 3. Repository Tour
 
 ### Key directories
+
 - `src/` — operator implementation and controller logic
 - `charts/` — Helm charts for deploying Stellar-K8s
 - `docs/` — project documentation and runbooks
@@ -34,6 +38,7 @@ For the full command checklist and rationale, see
 - `examples/` — sample manifests and deployment examples
 
 ### Important files
+
 - `Cargo.toml` — Rust package metadata
 - `README.md` — project overview and quick start
 - `docs/api-reference.md` — CRD schema and field reference
@@ -41,6 +46,7 @@ For the full command checklist and rationale, see
 ## 4. Interactive Tutorials
 
 ### Tutorial 1: Build and Run Locally
+
 1. Clone the repo.
 2. Run `make build`.
 3. Start a local Kubernetes cluster with `kind create cluster`.
@@ -48,12 +54,14 @@ For the full command checklist and rationale, see
 5. Apply an example `StellarNode` manifest from `examples/`.
 
 ### Tutorial 2: Add a New Feature
+
 1. Open the operator controller in `src/`
 2. Locate the reconciliation loop and CRD watch logic.
 3. Add a new field to the CRD spec and update the generated docs.
 4. Run `make test` and `make generate-api-docs`.
 
 ### Tutorial 3: Debug a Reconciliation Failure
+
 1. Trigger a failing `StellarNode` deployment.
 2. Inspect the operator pod logs with `kubectl logs`.
 3. Check the `StellarNode` status conditions.

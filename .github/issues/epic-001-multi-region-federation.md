@@ -76,6 +76,7 @@ Implement comprehensive multi-region federation support that enables Stellar nod
 ### Implementation Approach
 
 1. **New CRD: `StellarFederation`**
+
    ```yaml
    apiVersion: stellar.org/v1alpha1
    kind: StellarFederation
@@ -146,22 +147,26 @@ Implement comprehensive multi-region federation support that enables Stellar nod
 ## Testing Strategy
 
 ### Unit Tests
+
 - Federation controller reconciliation logic
 - Health scoring algorithms
 - Failover decision logic
 
 ### Integration Tests
+
 - Multi-cluster resource synchronization
 - Cross-region service discovery
 - Database replication setup
 
 ### E2E Tests
+
 - Simulate complete region failure
 - Test split-brain scenarios
 - Verify data consistency after failover
 - Load testing with traffic across regions
 
 ### Chaos Engineering
+
 - Random region failures during load
 - Network partition scenarios
 - Degraded performance simulation

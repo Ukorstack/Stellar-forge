@@ -33,16 +33,20 @@ This document provides details on all error variants encountered in the Stellar-
 The operator provides built-in helper functions and methods for structured diagnostic formatting, error construction, retry management, and status reporting:
 
 ### Diagnostic Formatting: `diagnostic(step, detail)`
+
 Formats a user-facing diagnostic string by pairing an explicit pipeline execution step with error details:
 `diagnostic("load kubeconfig", "file not found")` → `"[load kubeconfig] file not found"`
 
 ### Step-Aware Constructors
+
 - `Error::config_step(step, detail)` — Constructs `Error::ConfigError` formatted via `diagnostic(step, detail)`.
 - `Error::internal_step(step, detail)` — Constructs `Error::InternalError` formatted via `diagnostic(step, detail)`.
 - `Error::validation_step(step, detail)` — Constructs `Error::ValidationError` formatted via `diagnostic(step, detail)`.
 
 ### Retry Semantics: `Error::is_retriable()`
+
 Determines whether an error variant should trigger an automatic reconciliation retry. The following variants are classified as retriable:
+
 - `Error::KubeError` — Transient cluster API server communication issues.
 - `Error::FinalizerError` — Temporary resource cleanup impediments.
 - `Error::RemediationError` — Transient auto-remediation failures.
@@ -50,6 +54,7 @@ Determines whether an error variant should trigger an automatic reconciliation r
 Non-retriable variants (such as `ConfigError` or `ValidationError`) require manual user intervention or spec modifications.
 
 ### Status Reporting: `Error::status_message()`
+
 Delegates directly to the `Display` implementation (`self.to_string()`), serving as a single source of truth for updating `StellarNode` custom resource status conditions.
 
 ## REST API Error Codes & Structured Responses
@@ -125,10 +130,13 @@ Callers should treat `degraded:true` as warning, not fatal.
 `src/middleware/degradation.rs::map_error_to_api_code` and `src/rest_api/dto.rs::ApiErrorCode::http_status()` are the single sources of truth. All handlers MUST use `ErrorResponse::structured(code, msg, correlation_id)` or `ErrorResponse::degraded(...)`.
 
 ## General Troubleshooting
+
 When encountering these errors, the primary source of detailed insight will be the operator logs. You can fetch them with:
+
 ```bash
 kubectl logs -n stellar-system deploy/stellar-operator
 ```
+
 Look for the `[SK8S-XXX]` prefix in the logging output for rapid filtering.
 Filter by correlation ID: `kubectl logs -n stellar-system deploy/stellar-operator | grep "correlation_id=req-..."`.
 

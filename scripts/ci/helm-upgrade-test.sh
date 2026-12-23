@@ -20,6 +20,25 @@
 #   3. Asserts resources, nodeSelector, affinity, and service ports survive.
 set -euo pipefail
 
+usage() {
+  cat <<'EOF'
+Usage: helm-upgrade-test.sh [-h|--help]
+
+Render the stellar-operator Helm chart before and after upgrade overrides and verify required fields survive.
+Environment variables:
+  TMPDIR  Directory for temporary rendered manifests (default: /tmp).
+EOF
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+  esac
+done
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CHART="$ROOT/charts/stellar-operator"
 PROD="$CHART/examples/values-production.yaml"

@@ -22,6 +22,25 @@
 
 set -euo pipefail
 
+usage() {
+    cat <<'EOF'
+Usage: check-benchmark-sanity.sh [-h|--help]
+
+Run reconciler benchmark sanity checks, compare against stored baselines, and check for regressions.
+Environment variables:
+  GITHUB_EVENT_NAME, CI  Runs only when GITHUB_EVENT_NAME=pull_request or CI=true (otherwise skips).
+EOF
+}
+
+for arg in "$@"; do
+    case "$arg" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+    esac
+done
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 BENCHMARK_DIR="$PROJECT_ROOT/benchmarks"

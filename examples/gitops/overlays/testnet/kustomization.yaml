@@ -1,3 +1,6 @@
+# Testnet overlay for Stellar testnet environment.
+# Applies testnet-specific patches with name prefixing to avoid namespace collisions.
+# Use for testnet development and validation.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

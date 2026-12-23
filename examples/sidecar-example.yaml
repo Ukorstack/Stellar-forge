@@ -1,3 +1,6 @@
+# Creates a testnet Validator StellarNode (validator-with-sidecars) with two sidecar containers:
+# a Fluent Bit log forwarder mounting the node data volume and a Prometheus node-exporter metrics proxy.
+# Use this when you need to run auxiliary containers alongside a StellarNode sharing its pod network and volumes.
 apiVersion: stellar.org/v1alpha1
 kind: StellarNode
 metadata:

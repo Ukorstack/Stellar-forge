@@ -1,3 +1,5 @@
+# Helm chart metadata for the Stellar node GitOps workload.
+# Use this chart to deploy a Testnet Validator or Soroban RPC node.
 apiVersion: v2
 name: stellar-node-gitops
 description: Versioned GitOps workload chart for a Testnet Validator or Soroban RPC node

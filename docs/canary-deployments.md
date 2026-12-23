@@ -121,10 +121,12 @@ Interval 5: weight=50%, consecutiveHealthy≥2 AND weight≥maxWeight → PROMOT
 ## Automatic Rollback
 
 The operator rolls back if:
+
 - The canary pod is not ready (no Ready pods found)
 - The measured 4xx/5xx error rate exceeds `maxErrorRate`
 
 On rollback:
+
 - The `<name>-canary` Deployment, Service, and Ingress/VirtualService are deleted
 - The stable Deployment is left unchanged (no traffic disruption)
 - A `CanaryRolledBack` Kubernetes Event is emitted with the reason
@@ -149,6 +151,7 @@ kubectl get stellarnode horizon-mainnet -n stellar -o jsonpath='{.status}' | jq 
 ```
 
 Example output during a progressive rollout:
+
 ```json
 {
   "canaryVersion": "v2.31.0",

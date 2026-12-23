@@ -1,6 +1,7 @@
 # Trace Replay UI Mockup
 
 ## Overview
+
 A "media player" style interface for stepping through Soroban transaction execution traces to debug failed or complex smart contract calls.
 
 ## Layout
@@ -34,15 +35,18 @@ A "media player" style interface for stepping through Soroban transaction execut
 ## Live State Display
 
 ### CPU Instruction Count
+
 - Large number showing total instructions at this step
 - Progress bar visualization (relative to max across all steps)
 - Darker color = more instructions
 
 ### Memory Allocation
+
 - Byte count at this step
 - Useful for detecting memory leaks
 
 ### Contract Storage
+
 - Key-value pairs shown in truncated JSON
 - Number of active storage slots
 - Expandable/collapsible detail view
@@ -60,6 +64,7 @@ A "media player" style interface for stepping through Soroban transaction execut
    - Progress bar shows relative position
 
 ## Performance Notes
+
 - State delta calculations between steps must be efficient
 - Scrubbing timeline must be instant (no loading delay)
 - Virtual scrolling not needed (typically < 1000 steps per trace)

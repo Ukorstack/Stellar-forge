@@ -138,5 +138,6 @@
   "timepicker": {},
   "timezone": "",
   "title": "Stellar-K8s Database Performance Dashboard",
+  "description": "Monitors PostgreSQL database performance across PgBouncer connection pool efficiency, replica replication lag, active database connections, and slow query execution time.",
   "version": 1
 }

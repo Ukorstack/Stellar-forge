@@ -1,3 +1,6 @@
+# Base kustomization for Stellar resources.
+# Contains shared configuration and resources applied across all environments
+# (dev, testnet, mainnet, futurenet). Use as the foundation for environment-specific overlays.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

@@ -1,3 +1,5 @@
+# Creates the multi-cluster-demo Kubernetes Namespace as a starting manifest for ExternalDNS failover examples.
+# Use this when preparing the demo namespace before deploying DNS-based multi-cluster failover resources.
 apiVersion: v1
 kind: Namespace
 metadata:

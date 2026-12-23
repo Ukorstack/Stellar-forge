@@ -13,6 +13,24 @@
 # limitations under the License.
 set -euo pipefail
 
+usage() {
+  cat <<'EOF'
+Usage: check-stale-todos.sh [-h|--help]
+
+Scan critical paths (.github/, scripts/, charts/, src/) for unscoped TODO/FIXME references.
+Reads no arguments or environment variables.
+EOF
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+  esac
+done
+
 echo "========================================"
 echo "Checking for Stale TODO/FIXME References"
 echo "========================================"

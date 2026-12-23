@@ -23,6 +23,7 @@
   "timepicker": {},
   "timezone": "browser",
   "title": "Stellar Operator Health & Performance",
+  "description": "Monitors Stellar operator reconciliation rate, duration percentiles, error rate by type, managed StellarNodes by type, and operator CPU and memory usage.",
   "uid": "stellar_operator_health_dashboard",
   "version": 1,
   "weekStart": ""

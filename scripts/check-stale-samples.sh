@@ -23,6 +23,24 @@
 
 set -euo pipefail
 
+usage() {
+    cat <<'EOF'
+Usage: check-stale-samples.sh [-h|--help]
+
+Validate sample manifests in config/samples/ for YAML syntax, required fields, and optional kubectl dry-run.
+Reads no arguments or environment variables.
+EOF
+}
+
+for arg in "$@"; do
+    case "$arg" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+    esac
+done
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 SAMPLES_DIR="$PROJECT_ROOT/config/samples"

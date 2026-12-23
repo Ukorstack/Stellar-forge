@@ -1,3 +1,5 @@
+# Kustomize configuration for Stellar platform storage deployment
+# Use with Kustomize to deploy storage resources for Stellar nodes
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:

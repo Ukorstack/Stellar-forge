@@ -1,3 +1,5 @@
+# Creates two isolated tenant namespaces (tenant-alpha and tenant-beta) with tenant-scoped operator/auditor Roles and RoleBindings, a cluster-scoped SuperAdmin ClusterRole and ClusterRoleBinding, per-tenant ResourceQuotas, and NetworkPolicies.
+# Use this when setting up multi-tenant RBAC, resource limits, and network isolation for teams running StellarNodes on a shared Kubernetes cluster.
 ---
 # Enterprise multi-tenant RBAC and isolation for Stellar-K8s
 # Apply: kubectl apply -f examples/rbac/tenant-policy.yaml

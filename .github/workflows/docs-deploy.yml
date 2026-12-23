@@ -1,3 +1,6 @@
+# Deploy Documentation — builds the MkDocs site and Rust API docs, then publishes
+# them to GitHub Pages on pushes to main.
+
 name: Deploy Documentation
 
 on:
@@ -13,6 +16,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   deploy:

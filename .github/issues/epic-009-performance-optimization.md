@@ -396,6 +396,7 @@ spec:
    - Approval workflows
 
 8. **Metrics and Dashboards**
+
    ```
    stellar_perf_benchmark_duration_seconds{suite, metric}
    stellar_perf_regression_detected{suite, metric}
@@ -438,30 +439,35 @@ spec:
 ## Testing Strategy
 
 ### Unit Tests
+
 - Benchmark execution logic
 - Regression detection algorithms
 - Cache invalidation logic
 - Query optimization recommendations
 
 ### Integration Tests
+
 - Profiling data collection
 - Cache layer coordination
 - Database tuning application
 - Load test execution
 
 ### E2E Tests
+
 - Full benchmark suite execution
 - Regression detection and alerting
 - Cache warming and invalidation
 - Performance budget enforcement
 
 ### Performance Tests
+
 - Baseline performance measurement
 - Optimization impact measurement
 - Cache performance testing
 - Load test validation
 
 ### Chaos Tests
+
 - Performance under failure conditions
 - Cache unavailability
 - Database degradation

@@ -145,7 +145,7 @@ fn transfer(env: &Environment, from: Address, to: Address, amount: i128) {
 | Instance | Expires after default TUL | Refreshed to 30 days on every call |
 | From balance | Expires after default TTL | Refreshed to 30 days on every call |
 | To balance | Expires after default TUL | Refreshed to 30 days on every call |
-| Inactive user balance | Expires after default TTL | Expires after default TTL -- archived naturally }
+| Inactive user balance | Expires after default TTL | Expires after default TTL -- archived naturally |
 
 The footprint avoids unnecessary state bloat: inactive users archive naturally, while active users remain hot. The contract never freezes because the instance TTL is refreshed on every call.
 

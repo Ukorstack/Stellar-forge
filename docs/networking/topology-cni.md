@@ -60,7 +60,7 @@ spec:
   asNumber: 64512
 ```
 
-### Validation Commands
+### Calico Validation Commands
 
 ```bash
 calicoctl node status
@@ -125,7 +125,7 @@ tunnelProtocol: vxlan
 kubeProxyReplacement: strict
 ```
 
-### Validation Commands
+### Cilium Validation Commands
 
 ```bash
 cilium status --verbose

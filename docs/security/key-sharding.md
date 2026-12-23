@@ -770,35 +770,35 @@ the validation the issue asks for. The reconstructed seed is zeroed before the p
 
 ## 8. Operational checklist
 
-**Ceremony (per validator identity)**
+### Ceremony (per validator identity)
 
-- [ ] Air-gap host verified against §6.1; swap off; core dumps off; history off
-- [ ] Toolchain SHA-256 verified over two independent channels; `selftest` passes
-- [ ] Ceremony officer + operator present; no custodian present during generation
-- [ ] `generate` output captured to paper; public key + fingerprint recorded twice
-- [ ] Split executed with the chosen `k`/`n`; share files sealed in numbered envelopes
-- [ ] Reconstruction verified from **two disjoint** quorums before anyone leaves
-- [ ] No share, and no plaintext seed, written to persistent storage on any host
-- [ ] Chain-of-custody log signed by every participant; hosts powered off
+* [ ] Air-gap host verified against §6.1; swap off; core dumps off; history off
+* [ ] Toolchain SHA-256 verified over two independent channels; `selftest` passes
+* [ ] Ceremony officer + operator present; no custodian present during generation
+* [ ] `generate` output captured to paper; public key + fingerprint recorded twice
+* [ ] Split executed with the chosen `k`/`n`; share files sealed in numbered envelopes
+* [ ] Reconstruction verified from **two disjoint** quorums before anyone leaves
+* [ ] No share, and no plaintext seed, written to persistent storage on any host
+* [ ] Chain-of-custody log signed by every participant; hosts powered off
 
-**Steady state**
+### Steady state
 
-- [ ] Validator runs with `seedSecretSource` that does **not** point at a plaintext Secret
-- [ ] Transit keys are `exportable=false`, `allow_plaintext_backup=false`, `deletion_allowed=false`
-- [ ] Each custodian's Vault policy grants only its own `transit/{encrypt,decrypt}/seed-share-<custodian>`
-- [ ] Assembler identity: dedicated ServiceAccount, no human login path, TTL ≤ 10m, explicit audience
-- [ ] `emptyDir.medium: Memory` for the seed volume; no `etcd`-backed copy anywhere
-- [ ] Alert on any `transit/decrypt/seed-share-*` outside a change window
-- [ ] Share-loss register current; rebuild triggered at `n - k` losses
-- [ ] Quarterly recovery drill logged, including the two expected failure modes
+* [ ] Validator runs with `seedSecretSource` that does **not** point at a plaintext Secret
+* [ ] Transit keys are `exportable=false`, `allow_plaintext_backup=false`, `deletion_allowed=false`
+* [ ] Each custodian's Vault policy grants only its own `transit/{encrypt,decrypt}/seed-share-<custodian>`
+* [ ] Assembler identity: dedicated ServiceAccount, no human login path, TTL ≤ 10m, explicit audience
+* [ ] `emptyDir.medium: Memory` for the seed volume; no `etcd`-backed copy anywhere
+* [ ] Alert on any `transit/decrypt/seed-share-*` outside a change window
+* [ ] Share-loss register current; rebuild triggered at `n - k` losses
+* [ ] Quarterly recovery drill logged, including the two expected failure modes
 
-**Compromise response**
+### Compromise response
 
-- [ ] Revoke the assembler identity: delete its Vault token and policy, and remove its Kubernetes RBAC
-- [ ] Rotate every share Transit key and re-encrypt the stored blobs (`vault write -f transit/keys/<name>/rotate`, then advance `min_decryption_version`)
-- [ ] Rotate the validator seed and broadcast the new public key to quorum-set operators
-- [ ] Re-split the new seed with a fresh `k`/`n`; destroy every superseded shard
-- [ ] Preserve Vault audit logs and the chain-of-custody register
+* [ ] Revoke the assembler identity: delete its Vault token and policy, and remove its Kubernetes RBAC
+* [ ] Rotate every share Transit key and re-encrypt the stored blobs (`vault write -f transit/keys/<name>/rotate`, then advance `min_decryption_version`)
+* [ ] Rotate the validator seed and broadcast the new public key to quorum-set operators
+* [ ] Re-split the new seed with a fresh `k`/`n`; destroy every superseded shard
+* [ ] Preserve Vault audit logs and the chain-of-custody register
 
 ---
 
@@ -823,14 +823,14 @@ governance event coordinated across the network — not a cron job.
 
 ## 10. Related documentation
 
-- [Credentials & Secrets (Central Reference)](credentials-and-secrets.md)
-- [Secrets Rotation and Least-Privilege Access Control](secrets-access-control.md)
-- [Least-Privilege RBAC hardening](rbac-hardening.md)
-- [Pod Security Standards](pss.md)
-- [HashiCorp Vault + Stellar validators](../vault-stellar-tutorial.md)
-- [Advanced Secret Management with KMS](../secret-management-kms.md)
-- [Secrets and Certificate Rotation Workflows](../rotation-workflows.md)
-- [Log Redaction Policy](../log-redaction-policy.md)
-- [Production Security Hardening](../production-security-hardening.md)
-- [Validator deployment guide](../deployment-guides/validator.md)
-- Companion tooling: [`examples/scripts/shamir-split.py`](../../examples/scripts/shamir-split.py)
+* [Credentials & Secrets (Central Reference)](credentials-and-secrets.md)
+* [Secrets Rotation and Least-Privilege Access Control](secrets-access-control.md)
+* [Least-Privilege RBAC hardening](rbac-hardening.md)
+* [Pod Security Standards](pss.md)
+* [HashiCorp Vault + Stellar validators](../vault-stellar-tutorial.md)
+* [Advanced Secret Management with KMS](../secret-management-kms.md)
+* [Secrets and Certificate Rotation Workflows](../rotation-workflows.md)
+* [Log Redaction Policy](../log-redaction-policy.md)
+* [Production Security Hardening](../production-security-hardening.md)
+* [Validator deployment guide](../deployment-guides/validator.md)
+* Companion tooling: [`examples/scripts/shamir-split.py`](../../examples/scripts/shamir-split.py)

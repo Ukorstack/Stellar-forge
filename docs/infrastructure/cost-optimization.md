@@ -177,9 +177,11 @@ Stellar Core, `stellar-operator`, and Soroban RPC are written in Rust, compiling
 | **Ledger Ingestion P99 Latency**| 184 ms | 176 ms | **142 ms** | **22.8% lower latency** |
 
 ### 3.2 Key Takeaways for Stellar-K8s
+
 1. **DDR5 Memory Advantage:** Soroban transaction simulation is memory-latency sensitive during WASM host function lookups. Graviton's DDR5 architecture significantly reduces P99 simulation latency.
 2. **Deterministic vCPU Performance:** Unlike hyperthreaded Intel/AMD cores (where 2 vCPUs share 1 physical execution core), Graviton vCPUs are dedicated physical cores with isolated L1/L2 caches, eliminating noisy-neighbor CPU contention.
 3. **Multi-Arch Docker Images:** Ensure your CI build uses Docker Buildx to produce multi-arch manifests:
+
    ```bash
    docker buildx build --platform linux/amd64,linux/arm64 -t stellar-operator:latest --push .
    ```
@@ -296,6 +298,7 @@ aws s3api put-bucket-lifecycle-configuration \
 Before rolling out to production, validate the setup on a staging Kubernetes cluster:
 
 1. **Deploy Spot Node Group:**
+
    ```bash
    # Add Spot Node Group in EKS with AWS CLI / eksctl
    eksctl create nodegroup \
@@ -309,25 +312,34 @@ Before rolling out to production, validate the setup on a staging Kubernetes clu
    ```
 
 2. **Deploy Soroban RPC with Anti-Affinity & PDB:**
+
    Apply the manifest from Section 2.2. Verify pods schedule across disparate nodes:
+
    ```bash
    kubectl -n stellar get pods -o wide -l app.kubernetes.io/name=soroban-rpc
    ```
 
 3. **Simulate Spot Node Interruption:**
+
    Trigger AWS FIS (Fault Injection Simulator) or simulate a drain:
+
    ```bash
    # Cordon and drain one spot node
    kubectl drain <spot-node-name> --ignore-daemonsets --delete-emptydir-data
    ```
+
    * Observe continuous API availability using a traffic generator:
+
      ```bash
      k6 run -u 20 -d 60s benchmarks/soroban-cache-load-test.js
      ```
+
    * Confirm **0 failed HTTP requests** (0% error rate) during pod relocation.
 
 4. **Verify S3 Lifecycle Rule Execution:**
+
    Confirm rules are active on the bucket:
+
    ```bash
    aws s3api get-bucket-lifecycle-configuration --bucket stellar-ledger-archives-staging
    ```

@@ -1,3 +1,5 @@
+# Helm values configuring a Testnet Soroban RPC node, storage, and resources.
+# Use this file when deploying the chart's Soroban RPC example.
 nodeType: SorobanRpc
 network: testnet
 version: v21.0.0

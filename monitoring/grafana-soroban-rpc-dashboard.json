@@ -24,6 +24,7 @@
   "timepicker": {},
   "timezone": "browser",
   "title": "Stellar Soroban RPC Nodes - Contract Metrics",
+  "description": "Shows contract metrics for Stellar Soroban RPC nodes, including contract invocation rate, contract execution time percentiles, WASM cache hit rate and hits versus misses, host function call rate, database size, and transaction throughput.",
   "uid": "stellar_soroban_dashboard",
   "version": 1,
   "weekStart": ""

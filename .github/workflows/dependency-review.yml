@@ -1,11 +1,12 @@
-name: Dependency & License Review
-
-# Unique dependency-review gates (stale deps, lockfile diff, license inventory,
-# cargo-deny on dep changes). cargo-audit is intentionally NOT duplicated here:
+# Dependency & License Review — unique dependency-review gates (stale deps,
+# lockfile diff, license inventory, cargo-deny on dep changes).
+# cargo-audit is intentionally NOT duplicated here:
 #   - PR/push:  ci.yml `security-audit`
 #   - Schedule: security-audit.yml
 #
 # Addresses GitHub Issue #1119; deduplicated in #1219.
+
+name: Dependency & License Review
 
 on:
   push:

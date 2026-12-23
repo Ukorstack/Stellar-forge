@@ -74,6 +74,7 @@ PROFILES=(
 HIGH_RISK_PATTERNS=(
   'image:'
   'replicaCount:'
+  'replicas:'
   'resources:'
   'rules:'
   'secrets:'
@@ -162,24 +163,31 @@ yaml_diff() {
 
   if [[ "${HAS_DYFF}" -eq 1 ]]; then
     dyff between --output human "${left}" "${right}" > "${output}" 2>/dev/null || true
+    if grep -q 'returned no differences' "${output}"; then
+      return 0
+    fi
   else
     diff -u "${left}" "${right}" > "${output}" 2>&1 || true
+    if [[ ! -s "${output}" ]]; then
+      return 0
+    fi
   fi
 
-  [[ ! -s "${output}" ]]
+
 }
 
 # ── Check for high-risk field changes in a diff ──────────────────────────────
 # Scans the diff output for lines that modify high-risk YAML keys.
 # Returns the count of high-risk changed lines.
 check_high_risk_drift() {
-  # check_high_risk_diff <diff_file>
-  local diff_file="$1"
+  # check_high_risk_drift <golden_file> <actual_file>
+  local left="$1" right="$2"
   local count=0
 
   for pattern in "${HIGH_RISK_PATTERNS[@]}"; do
     local matches
-    matches="$(grep -c "^[+-].*${pattern}" "${diff_file}" 2>/dev/null || true)"
+    matches="$(diff -u "${left}" "${right}" 2>/dev/null \
+      | grep -c "^[+-].*${pattern}" || true)"
     count=$((count + matches))
   done
 
@@ -239,7 +247,7 @@ for entry in "${PROFILES[@]}"; do
 
     high_risk_count=0
     if [[ "${CHECK_HIGH_RISK}" -eq 1 ]]; then
-      high_risk_count="$(check_high_risk_drift "${diff_file}")"
+      high_risk_count="$(check_high_risk_drift "${golden}" "${actual}")"
       if [[ "${high_risk_count}" -gt 0 ]]; then
         echo -e "      ${RED}⚠ HIGH-RISK FIELD DRIFT: ${high_risk_count} changes to image/replica/resources/RBAC/secrets${NC}"
         HIGH_RISK_DRIFTED=$((HIGH_RISK_DRIFTED + 1))

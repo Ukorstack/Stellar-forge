@@ -1,3 +1,6 @@
+# Kubernetes namespace 'stellar' for organizing Stellar resources.
+# Creates the base namespace with standard labels for management and ownership.
+# Required before deploying any Stellar operator or custom resources.
 apiVersion: v1
 kind: Namespace
 metadata:

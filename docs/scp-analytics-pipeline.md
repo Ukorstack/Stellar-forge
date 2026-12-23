@@ -57,6 +57,7 @@ The SCP Analytics Pipeline captures raw SCP messages from Stellar Core validator
 A lightweight sidecar container that runs alongside Stellar Core validators and streams SCP messages to Kafka.
 
 **Key Features:**
+
 - Polls Stellar Core `/scp` endpoint at configurable intervals
 - Serializes messages to Avro or Protobuf
 - Deduplicates messages based on node ID and ballot counter
@@ -66,6 +67,7 @@ A lightweight sidecar container that runs alongside Stellar Core validators and 
 ### 2. Kafka Topics
 
 **Topic: `stellar-scp-messages`**
+
 - Partitioned by validator node ID for ordering guarantees
 - Configurable retention period
 - Compressed for storage efficiency
@@ -75,6 +77,7 @@ A lightweight sidecar container that runs alongside Stellar Core validators and 
 A sample consumer that processes SCP messages and computes real-time topological health metrics.
 
 **Metrics Computed:**
+
 - **Health Score**: Overall network health (0.0 = unhealthy, 1.0 = healthy)
 - **Active Validators**: Number of validators actively participating
 - **Stalled Validators**: Validators with no phase change in 30+ seconds
@@ -470,11 +473,13 @@ kubectl apply -f dashboards/scp-analytics-dashboard.json
 ### Resource Usage
 
 **Sidecar (per validator):**
+
 - CPU: 50-100m
 - Memory: 128-256Mi
 - Network: 1-5 Mbps
 
 **Consumer:**
+
 - CPU: 200-500m
 - Memory: 256-512Mi
 - Network: 10-50 Mbps
@@ -491,11 +496,13 @@ kubectl apply -f dashboards/scp-analytics-dashboard.json
 ### Sidecar Not Streaming
 
 Check sidecar logs:
+
 ```bash
 kubectl logs -n stellar-system validator-0 -c scp-sidecar
 ```
 
 Common issues:
+
 - Stellar Core not responding on port 11626
 - Kafka connection refused
 - SASL authentication failure
@@ -503,6 +510,7 @@ Common issues:
 ### Consumer Lag
 
 Check consumer lag:
+
 ```bash
 kubectl exec -n kafka kafka-0 -- \
   kafka-consumer-groups.sh \
@@ -512,6 +520,7 @@ kubectl exec -n kafka kafka-0 -- \
 ```
 
 Increase consumer replicas if lag is growing:
+
 ```bash
 kubectl scale deployment topology-health-consumer --replicas=3
 ```
@@ -519,6 +528,7 @@ kubectl scale deployment topology-health-consumer --replicas=3
 ### Schema Registry Issues
 
 Verify schema registration:
+
 ```bash
 curl http://schema-registry:8081/subjects/stellar-scp-messages-value/versions/latest
 ```

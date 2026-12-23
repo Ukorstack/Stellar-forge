@@ -1,3 +1,5 @@
+# Example of a broken/invalid StellarNode configuration
+# Use as a reference for invalid configurations to avoid
 apiVersion: stellar.org/v1alpha1
 kind: StellarNode
 metadata:

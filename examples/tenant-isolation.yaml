@@ -1,3 +1,6 @@
+# Creates a Tenant resource (acme in stellar-system) that provisions an isolated tenant-acme namespace
+# with a resource quota (2 CPU, 4Gi memory) and automatic cleanup on deletion.
+# Use this when onboarding a new tenant in a multi-tenant cluster with namespace isolation and resource limits.
 apiVersion: stellar.org/v1alpha1
 kind: Tenant
 metadata:

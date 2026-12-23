@@ -1,3 +1,5 @@
+# Root Argo CD Application that syncs the v1 GitOps applications.
+# Use it to bootstrap this repository's application set into Argo CD.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

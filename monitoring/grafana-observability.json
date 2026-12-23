@@ -10,6 +10,7 @@
     }
   ],
   "title": "Stellar-K8s — Advanced Observability Pipeline",
+  "description": "Shows the Stellar-K8s observability pipeline health, active anomalies, active alerts, mean time to resolve, predictive alerts, open incidents, anomaly and alert rates, event ingestion by source, correlation counts, RCA confidence, incident open versus resolved trends, and the top anomalous metrics over the last hour.",
   "uid": "stellar-observability-pipeline",
   "version": 1,
   "schemaVersion": 38,

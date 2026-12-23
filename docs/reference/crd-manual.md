@@ -9,4 +9,3 @@ The `StellarNode` CRD defines additional columns shown by `kubectl get stellarno
 | Ready | string | `.status.conditions[?(@.type=='Ready')].status` |
 | Replicas | integer | `.spec.replicas` |
 | Age | date | `.metadata.creationTimestamp` |
-

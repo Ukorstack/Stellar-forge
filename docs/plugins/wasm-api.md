@@ -4,6 +4,7 @@ This reference covers everything a plugin author needs to build, test, and deplo
 WebAssembly validation plugin for the Stellar Kubernetes Operator.
 
 > **Related documents**
+>
 > - [Hello World Tutorial](../../examples/wasm-plugins/hello-world/README.md) — step-by-step first plugin
 > - [Sandboxing Troubleshooting Guide](./wasm-troubleshooting.md) — common runtime errors
 
@@ -76,7 +77,7 @@ Each plugin instance owns a single, contiguous **linear memory** region.  The
 runtime allocates memory in 64 KiB pages.
 
 | Parameter | Value |
-|---|---|
+| --- | --- |
 | Default maximum memory | 16 MiB (256 pages) |
 | Configurable maximum | up to operator limit (see `maxMemoryBytes`) |
 | Wasm stack size | 512 KiB (enforced by Wasmtime) |
@@ -92,7 +93,7 @@ The host owns two logical byte regions that it exposes to the guest through host
 functions:
 
 | Region | Owner | Access |
-|---|---|---|
+| --- | --- | --- |
 | Input buffer | Host | Read-only from guest (via `read_input`) |
 | Output buffer | Host | Write-only from guest (via `write_output`) |
 | All other guest memory | Guest | Freely usable by the plugin |
@@ -127,14 +128,14 @@ Every plugin **must** export the following symbols or the runtime will reject it
 at load time:
 
 | Export | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `validate` | `() -> i32` | Main entry point called for each admission request |
 | `memory` | memory | Linear memory shared with the host |
 
 ### `validate()` return codes
 
 | Return value | Meaning |
-|---|---|
+| --- | --- |
 | `0` | Validation succeeded (host uses `ValidationOutput.allowed` to decide) |
 | `1` | Validation failed (host also reads `ValidationOutput.allowed`) |
 | Any other value | Treated as an internal plugin error; request is denied |
@@ -192,12 +193,12 @@ module    : env
 ```
 
 | Return | Meaning |
-|---|---|
+| --- | --- |
 | `> 0` | Number of bytes to allocate before calling `read_input` |
 | `0` | Input buffer is empty (should not occur in normal operation) |
 | `< 0` | Host error; abort the `validate()` call and return `1` |
 
-**Example**
+#### Get input length example
 
 ```rust
 let len = unsafe { get_input_len() };
@@ -217,12 +218,12 @@ module    : env
 ```
 
 | Parameter | Description |
-|---|---|
+| --- | --- |
 | `ptr` | Offset into guest linear memory where bytes will be written |
 | `len` | Maximum number of bytes to copy; should equal `get_input_len()` |
 
 | Return | Meaning |
-|---|---|
+| --- | --- |
 | `== len` | All bytes copied successfully |
 | `0 … len-1` | Partial read (truncated input — treat as error) |
 | `< 0` | Host error (invalid pointer or out-of-bounds write) |
@@ -230,7 +231,7 @@ module    : env
 The host validates that `ptr … ptr+len` is within the exported `memory` bounds
 before writing.  Passing an invalid range returns `-1` without writing any bytes.
 
-**Example**
+#### Read input example
 
 ```rust
 let len = unsafe { get_input_len() };
@@ -253,12 +254,12 @@ module    : env
 ```
 
 | Parameter | Description |
-|---|---|
+| --- | --- |
 | `ptr` | Offset into guest linear memory where the JSON bytes start |
 | `len` | Number of bytes to copy |
 
 | Return | Meaning |
-|---|---|
+| --- | --- |
 | `0` | Success |
 | `< 0` | Host error (invalid pointer, out-of-bounds read, or memory copy failure) |
 
@@ -266,7 +267,7 @@ Call `write_output` **exactly once** per `validate()` invocation, after the
 decision is final.  Multiple calls overwrite the previous output; zero calls
 result in an empty buffer which the host treats as a denial.
 
-**Example**
+#### Write output example
 
 ```rust
 let json = serde_json::to_vec(&output).unwrap();
@@ -287,7 +288,7 @@ module    : env
 ```
 
 | Parameter | Description |
-|---|---|
+| --- | --- |
 | `ptr` | Offset into guest linear memory where the message starts |
 | `len` | Byte length of the message (no NUL terminator required) |
 
@@ -301,7 +302,7 @@ kubectl logs -n stellar-operator-system deployment/stellar-operator \
   | grep wasm_plugin
 ```
 
-**Example**
+#### Log message example
 
 ```rust
 fn log(msg: &str) {
@@ -318,7 +319,7 @@ log(&format!("checking replicas: {}", replicas));
 The host serialises `ValidationInput` to JSON (camelCase keys) and places it in
 the input buffer before calling `validate()`.
 
-### Schema
+### Output Schema
 
 ```json
 {
@@ -337,10 +338,10 @@ the input buffer before calling `validate()`.
 }
 ```
 
-### Field reference
+### Output field reference
 
 | Field | Type | Required | Description |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `operation` | `string` | Yes | One of `CREATE`, `UPDATE`, `DELETE`, `CONNECT` |
 | `object` | `object \| null` | Yes | The incoming resource (new state for CREATE/UPDATE) |
 | `oldObject` | `object \| null` | No | Previous resource state (UPDATE only; `null` otherwise) |
@@ -363,7 +364,7 @@ the input buffer before calling `validate()`.
 ```
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `username` | `string` | Kubernetes username |
 | `uid` | `string \| null` | Opaque user ID |
 | `groups` | `string[]` | Group memberships |
@@ -421,7 +422,7 @@ before returning from `validate()`.
 ### Field reference
 
 | Field | Type | Required | Description |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `allowed` | `boolean` | **Yes** | `true` to permit the request, `false` to deny |
 | `message` | `string \| null` | No | Human-readable summary shown in `kubectl` output |
 | `reason` | `string \| null` | No | Machine-readable reason code (e.g. `"PolicyViolation"`) |
@@ -441,7 +442,7 @@ before returning from `validate()`.
 ```
 
 | Field | Type | Required | Description |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `field` | `string` | Yes | Dot-notation JSON path to the offending field |
 | `message` | `string` | Yes | Human-readable description |
 | `errorType` | `string \| null` | No | One of the error type codes below |
@@ -450,7 +451,7 @@ before returning from `validate()`.
 ### `errorType` codes
 
 | Code | Meaning |
-|---|---|
+| --- | --- |
 | `Required` | Mandatory field is absent |
 | `Invalid` | Value is malformed or logically inconsistent |
 | `TooLarge` | Value exceeds the allowed maximum |
@@ -470,7 +471,7 @@ before returning from `validate()`.
 Passed in `ValidationInput.operation` as an uppercase string.
 
 | Value | When it fires |
-|---|---|
+| --- | --- |
 | `CREATE` | New resource is being created |
 | `UPDATE` | Existing resource is being modified |
 | `DELETE` | Resource is being deleted |
@@ -486,7 +487,7 @@ Plugins that do not need to inspect `DELETE` requests should return
 ### Default limits
 
 | Limit | Default | Config key |
-|---|---|---|
+| --- | --- | --- |
 | Execution timeout | 1 000 ms | `timeoutMs` |
 | Maximum memory | 16 MiB | `maxMemoryBytes` |
 | Maximum fuel (instructions) | 1 000 000 | `maxFuel` |
@@ -522,7 +523,7 @@ Both limits are **independent** — whichever fires first terminates execution.
 The sandbox explicitly disables:
 
 | Capability | Status |
-|---|---|
+| --- | --- |
 | Filesystem access | Disabled |
 | Network access | Disabled |
 | System calls (WASI) | Sandboxed via WASI preview 1 (no I/O) |
@@ -606,7 +607,7 @@ The operator exposes a plugin management API on the webhook port (default `8443`
 
 List all currently loaded plugins.
 
-**Response 200**
+#### Response 200
 
 ```json
 {
@@ -628,7 +629,7 @@ List all currently loaded plugins.
 
 Load a new plugin from a base64-encoded Wasm binary.
 
-**Request body**
+#### Request body
 
 ```json
 {
@@ -692,7 +693,7 @@ plugins:
 ### Plugin source fields (exactly one must be set)
 
 | Field | Description |
-|---|---|
+| --- | --- |
 | `configMapRef` | Load binary from a Kubernetes ConfigMap key |
 | `secretRef` | Load binary from a Kubernetes Secret key |
 | `wasmBinary` | Base64-encoded binary inline in the config |
@@ -701,7 +702,7 @@ plugins:
 ### `configMapRef` / `secretRef` sub-fields
 
 | Field | Required | Description |
-|---|---|---|
+| --- | --- | --- |
 | `name` | Yes | ConfigMap or Secret name |
 | `key` | Yes | Key containing the `.wasm` bytes |
 | `namespace` | No | Defaults to the operator's namespace |
@@ -709,7 +710,7 @@ plugins:
 ### `metadata.limits` sub-fields
 
 | Field | Type | Default | Description |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `timeoutMs` | integer | `1000` | Max wall-clock time per invocation (ms) |
 | `maxMemoryBytes` | integer | `16777216` | Max linear memory (bytes) |
 | `maxFuel` | integer | `1000000` | Max Wasm instruction count |
@@ -721,7 +722,7 @@ plugins:
 ### Threat model
 
 | Threat | Mitigation |
-|---|---|
+| --- | --- |
 | Malicious Wasm escaping sandbox | Wasmtime's strict memory isolation; no host syscalls exposed |
 | Infinite loop / CPU exhaustion | Fuel metering + epoch timeout |
 | Memory exhaustion | `StoreLimits` capping linear memory |
@@ -750,7 +751,7 @@ The runtime rejects the binary if the hash does not match.
 ## Performance Guidelines
 
 | Metric | Typical value |
-|---|---|
+| --- | --- |
 | Module compile time | < 100 ms (one-time, cached) |
 | Per-invocation instantiation | < 1 ms |
 | Execution time (simple policy) | < 5 ms |
@@ -764,9 +765,11 @@ The runtime rejects the binary if the hash does not match.
 3. **Set `panic = "abort"`** — removes the `std` unwinding machinery (~30 KiB savings).
 4. **Avoid heavy dependencies** — each crate adds to binary size and compilation time.
 5. **Run `wasm-opt`** — pass `-Oz` to reduce binary size by a further 30–50 %:
+
    ```bash
    wasm-opt -Oz -o plugin.opt.wasm plugin.wasm
    ```
+
 6. **Profile with fuel** — monitor `fuel_consumed` in the execution result to detect
    unexpectedly expensive paths before hitting the `maxFuel` limit.
 
@@ -775,7 +778,7 @@ The runtime rejects the binary if the hash does not match.
 ## Versioning & Stability
 
 | API surface | Stability |
-|---|---|
+| --- | --- |
 | Host function signatures (`get_input_len`, `read_input`, `write_output`, `log_message`) | **Stable** — will not change without a major version bump |
 | `ValidationInput` JSON field names | **Stable** |
 | `ValidationOutput` JSON field names | **Stable** |

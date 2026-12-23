@@ -44,6 +44,7 @@ Several workflows still re-implemented the same Rust bootstrap after
   `setup-rust` *and* still installed the toolchain again via `dtolnay`.
 
 **Fix:**
+
 1. `setup-rust` now owns cargo-tool install **with a 3-attempt retry**.
 2. Workflow jobs only pass `extra-tools:` — no per-job install steps.
 3. Scheduled/security/dead-code workflows delegate to `setup-rust`.
@@ -52,6 +53,7 @@ Several workflows still re-implemented the same Rust bootstrap after
    `cargo-deny`.
 
 **Verification:**
+
 ```bash
 # Only release.yml (cross-compile matrix) may call rust-toolchain directly
 grep -RIn 'dtolnay/rust-toolchain' .github/ \
@@ -129,6 +131,7 @@ Two changes enforce a zero-tolerance warning policy:
    so contributors catch doc warnings before pushing.
 
 **Verification:**
+
 ```bash
 # Local check
 make docs-lint
@@ -156,6 +159,7 @@ Two sources of non-determinism have been addressed:
      idempotence.
 
 **Verification:**
+
 ```bash
 # Sort an existing manifest and check for diffs
 python3 scripts/sort-manifests.py config/crd/stellarnode-crd.yaml \
@@ -169,6 +173,7 @@ git diff config/crd/stellarnode-crd.yaml  # should be empty if already sorted
 ---
 
 ### `ci.yml`
+
 - **Change detection** gates expensive jobs (helm-lint, api-docs, examples-smoke-test,
   security-audit) so they only run when relevant files change.
 - **Unified Rust cache** via `setup-rust` composite action with per-job `shared-key`.
@@ -180,6 +185,7 @@ git diff config/crd/stellarnode-crd.yaml  # should be empty if already sorted
   is covered by the main `ci.yml` `lint` job.
 
 ### Estimated time reduction
+
 Parallel lint + audit + test/coverage, combined with shared caching, reduces
 the critical path by ~35–40% compared to the previous sequential layout.
 
@@ -188,6 +194,7 @@ the critical path by ~35–40% compared to the previous sequential layout.
 ## Heavy Validation Workflows (#703)
 
 ### `chaos-tests.yml`
+
 - **Extracted** cluster provisioning into `setup-kind-cluster` composite action.
 - **Parallel execution**: experiments 01–02 (pod-kill, network partition) run in
   `chaos-kill-network` job; experiments 03–05 (latency, peer-partition, disk-fill)
@@ -197,11 +204,13 @@ the critical path by ~35–40% compared to the previous sequential layout.
   parallel jobs — no duplicate Rust compilation.
 
 ### `soak-test.yml`
+
 - Uses `setup-kind-cluster` for cluster provisioning.
 - Uses `collect-e2e-logs` for failure-time log collection.
 - Removed duplicated Rust toolchain + apt-get blocks.
 
 ### `verify-operator-boot.yml`
+
 - Uses `setup-rust` composite action.
 - Runs on **main pushes** and `workflow_dispatch` only (kind-cluster boot check is
   too heavy for every contributor PR).
@@ -212,6 +221,7 @@ the critical path by ~35–40% compared to the previous sequential layout.
 ## Performance & Benchmark Workflows (#701)
 
 ### `performance.yml` (unified pipeline)
+
 - **Replaces** the former `benchmark.yml`, `performance-regression.yml`, and
   `webhook-benchmark.yml` with a single matrix-driven workflow.
 - Runs on **main pushes** (path-filtered) and `workflow_dispatch` — not on PRs.
@@ -227,6 +237,7 @@ the critical path by ~35–40% compared to the previous sequential layout.
 ## Release & Multi-Arch Workflows (#665)
 
 ### `multiarch-build.yml`
+
 - Runs on **main pushes** (path-filtered) and `workflow_dispatch` — not on PRs.
 - Per-platform GHA cache scopes (`multiarch-amd64`, `multiarch-arm64`) prevent
   cross-arch cache pollution and improve cache hit rates.
@@ -234,6 +245,7 @@ the critical path by ~35–40% compared to the previous sequential layout.
 - Combined manifest build pulls from both per-platform caches.
 
 ### `release.yml`
+
 - **Eliminated duplicate Docker build**: `container` job first attempts to
   re-tag the `sha-<sha>` image already published by `multiarch-build.yml`.
   A fresh build only runs as a fallback when the sha image is unavailable.
@@ -266,12 +278,14 @@ All workflows now use consistent, security-hardened action versions:
 ### Security Hardening Applied
 
 #### Docker Image Security
+
 - **Valid base image digest**: Fixed dummy SHA256 → actual `debian:bookworm-slim` digest
 - **Supply chain verification**: Ensures reproducible, verified builds
 - **SBOM generation**: Enabled for all release artifacts
 - **Provenance attestation**: Cryptographic build provenance for containers
 
 #### Dependency Security
+
 - **Centralized audit config**: Moved from inline CLI ignores to documented `.cargo/audit.toml`
 - **Justified ignores**: Each security advisory ignore includes:
   - Technical rationale for why it's safe to ignore
@@ -284,6 +298,7 @@ All workflows now use consistent, security-hardened action versions:
 ## Reliability Testing & Monitoring
 
 ### New CI Reliability Test (`ci-reliability-test.yml`)
+
 Validates pipeline stability and hardening:
 
 - ✅ **Docker config validation**: Verifies base image digests are valid
@@ -294,9 +309,11 @@ Validates pipeline stability and hardening:
 - ✅ **Documentation completeness**: Ensures troubleshooting guides exist
 
 ### Troubleshooting Documentation
+
 New comprehensive guide: `.github/CI_TROUBLESHOOTING.md`
 
 **Covers common failure scenarios:**
+
 - Docker build failures and digest issues
 - Security audit failures and ignore management  
 - Test timeouts and performance regressions
@@ -304,6 +321,7 @@ New comprehensive guide: `.github/CI_TROUBLESHOOTING.md`
 - Action version conflicts
 
 **Includes local reproduction steps:**
+
 ```bash
 # Reproduce CI failures locally
 docker build --target runtime --platform linux/amd64 .
@@ -316,24 +334,28 @@ cargo audit  # Uses .cargo/audit.toml config
 ## Deduplicated Pipeline Gates (#1202)
 
 ### Link checking
+
 - **Primary CI gate:** `repo-wide-link-check` (lychee) in `ci.yml`.
 - Removed overlapping PR jobs: `markdown-link-check` and `docs-link-check`.
 - Local/checklist: `python3 scripts/check-links.py` (via `make health`) still works.
 - Scheduled link rot: currently not covered (link-check.yml was deleted as part of cleanup wave).
 
 ### CRD backward-compatibility (choose one PR path)
+
 - **Canonical PR gate:** Python `crd_migration_lint` in
   `quickstart-validation.yml` (`scripts/crd_migration_lint.py --against origin/main`
   plus `scripts/tests/test_crd_migration_lint.py`).
 - **Local/ad-hoc only:** `scripts/check-crd-compatibility.sh` (no longer a `ci.yml` job).
 
 ### cargo audit on PRs
+
 - **PR/push path:** `ci.yml` `security-audit` (runs when dependency files change).
 - **Schedule / SBOM / cargo-deny / scorecard:** `.github/workflows/security-audit.yml`
   (schedule + `workflow_dispatch` only — no duplicate PR trigger).
 - **Not duplicated in:** `dependency-review.yml` or `maintenance.yml`.
 
 ### YAML schema, Helm edge cases, tracing, migrations (#1289–#1291, #1317)
+
 - **YAML lint + CRD JSON schema drift + Helm-render kubeconform:** `ci.yml` `yaml-schema`
   (`make yaml-schema-validate`). Does not replace `repo-hygiene`'s
   `validate-yaml-manifests.py` (#1044).
@@ -343,19 +365,23 @@ cargo audit  # Uses .cargo/audit.toml config
   (`make test-db-migrations`). Uses isolated `stellar_migration_test` credentials only.
 
 ### Security scanning (Trivy / Checkov)
+
 - **Canonical workflow:** `.github/workflows/security-scan.yml` (push to `main`,
   schedule, `workflow_dispatch`). Uses `.github/actions/security-scan` for image scans.
 - **CI image scan after publish:** `ci.yml` `security-scan` job (same composite action).
 
 ### Maintenance workflow
+
 - **Unique job only:** `maintenance.yml` → stale-artifact regression tests.
 - Scheduled cargo-audit lives in `security-audit.yml` (scheduled workflow).
 
 ### Issue templates
+
 - **Single maintenance/chore template:** `.github/ISSUE_TEMPLATE/maintenance.yml`
   (covers dependency updates, CI hygiene, docs, refactors).
 
 ### Release gate vs release.yml
+
 - `release.yml` `validate` owns semver + Cargo.toml matching; helm job owns helm lint.
 - `release-gate.yml` keeps unique value only:
   CHANGELOG entry + helm unittest.
@@ -365,12 +391,14 @@ cargo audit  # Uses .cargo/audit.toml config
 ## Monitoring & Success Metrics
 
 ### Target Reliability Metrics
+
 - **Success rate**: >95% on main branch
 - **Build duration**: <45 minutes end-to-end
 - **Cache hit rate**: >80% for Rust builds
 - **Security audit**: 0 unaddressed critical/high CVEs
 
 ### Alert Conditions
+
 - 3+ consecutive main branch failures
 - Individual job runtime >60 minutes  
 - Cache hit rate <60% (indicates configuration issues)

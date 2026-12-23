@@ -208,6 +208,7 @@
   "timepicker": {},
   "timezone": "",
   "title": "Stellar Certificate Monitoring",
+  "description": "Tracks cert-manager TLS certificate totals, expiring and expired counts, renewal success rate, expiry timelines, issuer distribution, and per-certificate expiration details.",
   "uid": "stellar-cert-monitoring",
   "version": 1
 }

@@ -1,7 +1,9 @@
 {
   "name": "stellar-k8s-analytics",
+  "description": "Provides real-time analytics for Kubernetes cluster health, resource saturation, Stellar quorum topology, and fees.",
   "private": true,
   "version": "0.1.0",
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

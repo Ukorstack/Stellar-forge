@@ -1,3 +1,5 @@
+# Creates the multi-cluster-demo Kubernetes Namespace as a starting manifest for Argo CD multi-cluster deployment examples.
+# Use this when preparing the target demo namespace before configuring an Argo CD Application for multi-cluster syncing.
 apiVersion: v1
 kind: Namespace
 metadata:

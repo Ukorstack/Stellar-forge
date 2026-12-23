@@ -16,6 +16,25 @@
 
 set -euo pipefail
 
+usage() {
+    cat <<'EOF'
+Usage: scripts/run-chaos-drill.sh [drill_type] [duration] [target] [namespace]
+Runs an automated Kubernetes chaos drill (node-kill, network, disk, dns, cpu) and writes a JSON report.
+Args (env overrides positional): DRILL_TYPE (node-kill), DURATION (60s), TARGET (validator), NAMESPACE (stellar-chaos).
+Other env: RESULTS_DIR (./results/chaos), RTO_TARGET_SECONDS (override per-drill RTO target in seconds).
+Options: -h, --help  Show this help and exit.
+EOF
+}
+
+for arg in "$@"; do
+    case "$arg" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+    esac
+done
+
 # Default configuration
 DRILL_TYPE="${DRILL_TYPE:-${1:-node-kill}}"
 DURATION="${DURATION:-${2:-60}}"

@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Log streaming and inspection component with search, filtering, and empty-state handling",
+  "license": "Apache-2.0",
   "main": "index.ts",
   "scripts": {
     "test": "node --test tests/logViewer.test.js"

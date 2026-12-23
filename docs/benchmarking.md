@@ -134,21 +134,25 @@ kubectl proxy --port=8001
 The k6 test suite includes four scenarios:
 
 ### 1. Steady State (2 minutes)
+
 - **VUs**: 10 constant
 - **Purpose**: Establish baseline performance under normal load
 - **Metrics**: Average TPS, latency percentiles
 
 ### 2. Stress Test (3.5 minutes)
+
 - **VUs**: Ramp from 0 → 20 → 50 → 100 → 0
 - **Purpose**: Test performance degradation under increasing load
 - **Metrics**: Breaking point identification, error rates
 
 ### 3. Spike Test (50 seconds)
+
 - **VUs**: Sudden spike to 200 VUs
 - **Purpose**: Test system resilience to sudden traffic bursts
 - **Metrics**: Recovery time, error handling
 
 ### 4. Reconciliation Load (2 minutes)
+
 - **Rate**: 50 reconciliations/second
 - **Purpose**: Test controller throughput
 - **Metrics**: Reconciliation latency, queue depth
@@ -181,7 +185,7 @@ The k6 test suite includes four scenarios:
 | `health_check_latency (p95)` | Health endpoint | < 100ms |
 | `crd_operation_latency (p95)` | CRD CRUD operations | < 500ms |
 
-## Regression Detection
+## Overall Regression Detection
 
 ### How It Works
 

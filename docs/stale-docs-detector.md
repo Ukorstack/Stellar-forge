@@ -87,6 +87,7 @@ src = [
 ```
 
 Rules:
+
 - `doc` — relative path to the Markdown file from the repo root.
 - `src` — list of file paths or glob patterns (same syntax as `.gitignore`).
 - Both paths are resolved relative to the repository root.

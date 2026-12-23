@@ -306,18 +306,21 @@ spec:
 ## Testing Strategy
 
 ### Unit Tests
+
 - Trace context propagation
 - Log scrubbing patterns
 - Alert rule evaluation
 - Anomaly detection algorithms
 
 ### Integration Tests
+
 - OpenTelemetry collector configuration
 - Loki log ingestion
 - Grafana dashboard provisioning
 - Alert routing to receivers
 
 ### E2E Tests
+
 - Full request trace from API to database
 - Log query across multiple pods
 - Alert triggered and delivered
@@ -325,12 +328,14 @@ spec:
 - Dashboard displays correct data
 
 ### Performance Tests
+
 - Tracing overhead measurement
 - Log ingestion throughput
 - Query performance with 1M+ logs
 - Dashboard rendering time
 
 ### Chaos Tests
+
 - Tracing backend unavailable
 - Log storage full
 - Prometheus down

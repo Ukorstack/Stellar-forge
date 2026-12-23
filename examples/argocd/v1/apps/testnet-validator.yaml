@@ -1,3 +1,5 @@
+# Argo CD Application deploying the Stellar Testnet Validator chart.
+# Use it to create and continuously sync a validator in the stellar-testnet namespace.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
